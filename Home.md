@@ -1,5 +1,7 @@
 # klipper-toolchange-stats
 
+![klipper-toolchange-stats 多工具头换头统计封面](https://raw.githubusercontent.com/null01024/klipper-toolchange-stats/main/img/klipper-toolchange-stats-cover.png)
+
 `klipper-toolchange-stats` 为 Klipper 多热端 / 多工具头设备提供一套完整的换头流程。它把工具切换、耗材检测、工具偏移、换头统计以及 Mainsail、Spoolman、OrcaSlicer 联动集中到一起，让你能看清当前状态，也更容易发现问题。
 
 **第一次使用：** [从零开始安装](https://github.com/null01024/klipper-toolchange-stats/wiki/Quick-Start) · [安装前要准备什么](https://github.com/null01024/klipper-toolchange-stats/wiki/Prerequisites-and-Safety) · [配置 OrcaSlicer](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)

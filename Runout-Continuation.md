@@ -15,6 +15,8 @@
 
 横幅路线是配置顺序提示，不是后端已经选定工具的确认。后端会跳过明确无料的成员，例如 `[0,1,2]` 中 T0 断料、T1 无料、T2 有料时，横幅可能先提示 `T0 -> T1`，实际会切换到 T2；全组无料时则保持暂停。前端只列出至少包含两个成员的续打组，因此用于边界测试的单成员组不会显示成组卡片。横幅只在断料处理期间显示，处理结束后不会保留成一条恢复记录。没有配置续打组、断料的不是当前工具、打印不在 `printing` 状态或同组没有明确有料工具时，不会出现完整的自动切换过程。
 
+> 需要固定断料检测开关时，可以使用项目作者设计的 [断料检测开关安装模型（MakerWorld）](https://makerworld.com.cn/zh/models/2620355-duo-re-duan-ba-tong-dao-jin-liao-kou-duan-liao-jia#profileId-3022231)。模型是可选的安装方案；接线、配置和插拔验证方法见[耗材检测](https://github.com/null01024/klipper-toolchange-stats/wiki/Filament-Detection)。
+
 ## 启用条件
 
 在 `[multitool]` 和 `[multitool_filament]` 都正确配置的前提下，只有配置了非空 `continuation_groups` 才启用自动断料处理：

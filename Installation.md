@@ -1,0 +1,240 @@
+# 安装
+
+本文说明如何从零安装或更新插件。第一次使用建议先读 [前置条件与安全须知](https://github.com/null01024/klipper-toolchange-stats/wiki/Prerequisites-and-Safety)，再根据 [选择硬件模式](https://github.com/null01024/klipper-toolchange-stats/wiki/Choose-Your-Hardware-Mode) 决定安装器选项。
+
+安装器有两种模式：
+
+- **plugins**：只安装或更新 Klipper 插件软链接、可选 Moonraker 组件和可选 Mainsail 产物，不修改 printer.cfg、moonraker.conf 或 multitool 配置目录。
+- **configure**：在安装插件的同时生成多热端配置、可选校准配置和 CxChanger 配置，并尝试注入 [include multitool/*.cfg]。该模式会替换现有 multitool 配置目录，因此必须先备份。
+
+## 安装前备份
+
+默认配置目录为 ~/printer_data/config。先确认路径，然后备份存在的文件和目录：
+
+~~~bash
+CONFIG_PATH="$HOME/printer_data/config"
+BACKUP_DIR="$HOME/klipper-toolchange-stats-backup-YYYYMMDD"
+mkdir -p "$BACKUP_DIR"
+cp -a "$CONFIG_PATH/printer.cfg" "$BACKUP_DIR/"
+cp -a "$CONFIG_PATH/moonraker.conf" "$BACKUP_DIR/"
+cp -a "$CONFIG_PATH/multitool" "$BACKUP_DIR/"
+~~~
+
+YYYYMMDD 是需要替换的示例日期；如果某个目标不存在，跳过对应的 cp。自动 configure 模式还会在配置目录中创建带随机后缀的 multitool.backup.* 备份目录，但它不替代你自己的备份。
+
+确认脚本前置条件：
+
+~~~bash
+test "$(id -u)" -ne 0
+command -v git
+command -v sudo
+command -v systemctl
+test -d "$HOME/klipper/klippy/extras"
+test -d "$HOME/printer_data/config"
+sudo systemctl status klipper --no-pager
+~~~
+
+脚本明确拒绝 root 用户，并要求发现名为 klipper.service 的 systemd 服务。如果你的 Klipper 服务名称不同，先不要绕过检查；应手动安装插件并按自己的服务管理方式重启，或调整服务命名。
+
+## 方法 A：远程运行安装器
+
+先下载并检查脚本，再执行。检查 URL 的分支是公开仓库当前默认的 main：
+
+~~~bash
+curl -fsSL https://raw.githubusercontent.com/null01024/klipper-toolchange-stats/main/install.sh -o /tmp/klipper-toolchange-stats-install.sh
+less /tmp/klipper-toolchange-stats-install.sh
+bash /tmp/klipper-toolchange-stats-install.sh
+~~~
+
+如果只有 wget：
+
+~~~bash
+wget -O /tmp/klipper-toolchange-stats-install.sh https://raw.githubusercontent.com/null01024/klipper-toolchange-stats/main/install.sh
+less /tmp/klipper-toolchange-stats-install.sh
+bash /tmp/klipper-toolchange-stats-install.sh
+~~~
+
+网络受限时，可给下载和脚本分别设置 GH_PROXY。代理地址是环境相关的示例，必须替换成你信任且可用的代理：
+
+~~~bash
+GH_PROXY=https://YOUR_TRUSTED_PROXY/ curl -fsSL https://YOUR_TRUSTED_PROXY/https://raw.githubusercontent.com/null01024/klipper-toolchange-stats/main/install.sh -o /tmp/klipper-toolchange-stats-install.sh
+GH_PROXY=https://YOUR_TRUSTED_PROXY/ bash /tmp/klipper-toolchange-stats-install.sh
+~~~
+
+不要把不明来源的代理地址或未经检查的远程脚本直接通过管道交给 shell。
+
+## 方法 B：先克隆，再本地运行
+
+这种方式方便查看版本、重复安装和核对修改：
+
+~~~bash
+git clone https://github.com/null01024/klipper-toolchange-stats.git "$HOME/klipper-toolchange-stats"
+bash "$HOME/klipper-toolchange-stats/install.sh"
+~~~
+
+如果仓库目录已经存在，安装器会：
+
+1. 要求该目录是 Git 仓库，并且当前处于普通分支而不是 detached HEAD。
+2. 要求工作区没有未提交修改。
+3. 获取当前分支对应的远端分支并执行 fast-forward 更新。
+
+工作区有自己的修改时，先使用 Git 的提交或 stash 管理它们；不要让安装器替你删除。若目录不是 Git 仓库，换一个 INSTALL_PATH 或手动检查后再运行。
+
+路径不在默认位置时：
+
+~~~bash
+KLIPPER_PATH=/替换为真实/klipper MOONRAKER_PATH=/替换为真实/moonraker CONFIG_PATH=/替换为真实/config INSTALL_PATH=/替换为真实/klipper-toolchange-stats bash /替换为真实/klipper-toolchange-stats/install.sh
+~~~
+
+上例中的路径只是占位符，请按实际目录替换。INSTALL_PATH 应指向本仓库根目录，不要指向 klipper/extras 子目录。
+
+## 选择安装模式
+
+### 交互模式
+
+直接运行脚本后，第一项会要求选择：
+
+~~~text
+1. 仅安装/更新插件及可选网页（不修改 Klipper/Moonraker 配置）
+2. 自动完成换热端配置
+~~~
+
+选择 1 后不会生成 multihotend.cfg、change_tool.cfg 或校准配置，也不会注入 printer.cfg include。选择 2 后，脚本会继续询问：
+
+1. 通用多热端板或 LSP CAN_XII。
+2. 无对刀、微动对刀或涡流对刀。
+3. 自定义换头或 CxChanger。
+4. 热端数量。
+5. 共享挤出机或独立挤出机（CxChanger 会固定为共享挤出机）。
+6. dock_fan 共享或每工具一个（独立工具头模式固定为每工具一个）。
+7. 是否安装或更新本地配套 Mainsail 产物。
+
+安装器的 INSTALL_MODE 只跳过第一项模式选择；其余配置问题仍然会交互询问。例如 INSTALL_MODE=configure 不是完整的无人值守安装：
+
+~~~bash
+INSTALL_MODE=plugins bash "$HOME/klipper-toolchange-stats/install.sh"
+INSTALL_MODE=configure bash "$HOME/klipper-toolchange-stats/install.sh"
+~~~
+
+### plugins 模式会做什么
+
+该模式会：
+
+- 将仓库 klipper/extras/*.py 中的插件链接到 KLIPPER_PATH/klippy/extras/。
+- 将可用的 moonraker/components/*.py 链接到 MOONRAKER_PATH/moonraker/components/；找不到 Moonraker 目录时跳过 lane data 组件。
+- 清理指向本仓库、但源文件已经不存在的孤儿软链接。
+- 按选择更新内置 Mainsail 产物；前提是本机已经存在原版 Mainsail 目录。
+- 重启 Klipper。plugins 模式不修改 moonraker.conf，也不会因为配置修改而重启 Moonraker。
+
+它不会写入工具配置，也不会替你实现换头钩子。适合先部署插件，再手动按 [最小配置](https://github.com/null01024/klipper-toolchange-stats/wiki/Minimal-Configuration) 配置。
+
+### configure 模式会做什么
+
+该模式在插件链接后：
+
+- 生成一套新的 multitool 配置暂存目录。
+- 复制 multitool_config.cfg，生成 multihotend.cfg。
+- 按选择复制 calibration.cfg 或下载 calibration-eddy.cfg。
+- 选择 CxChanger 时复制 change_tool.cfg 并改写两个转发钩子。
+- 把工具数量写入 [multitool]，并尝试同步校准/CxChanger 模板中的工具数。
+- 激活新目录；原有 multitool 目录先移动到 CONFIG_PATH/multitool.backup.随机后缀/multitool。
+- 如果 printer.cfg 没有精确的 [include multitool/*.cfg] 行，就在文件顶部插入它。
+- 如果安装了 lane data 组件且找得到 moonraker.conf，追加 [multitool_lane_data]。
+- 重启服务。
+
+这不是逐文件合并。旧 multitool 目录中的用户修改会留在备份目录，新目录使用模板和生成内容；在确认新配置之前不要删除备份。
+
+## 安装器完成后的必做工作
+
+即使脚本提示完成，也不能立即执行换头：
+
+1. 打开 CONFIG_PATH/multitool/multihotend.cfg，替换 TODO_*、CAN UUID、传感器类型、风扇引脚、步进引脚和实际挤出机参数。
+2. 打开 multitool_config.cfg，确认 tool_count、共享/独立挤出设置，以及两个钩子宏。
+3. 自定义方案实现真实钩子；CxChanger 方案修改 change_tool.cfg 的停靠坞坐标和速度。
+4. 检查 printer.cfg 顶部只出现一次 [include multitool/*.cfg]。
+5. 检查是否仍有旧的 T0、T1、UNTOOL、CHANGE_TOOL 等宏定义。
+6. 再次备份，执行 RESTART，查看 Klipper 日志，确认没有配置解析错误。
+
+生成的占位值不能启动。若安装器已经重启了 Klipper，先在前端或日志中确认服务状态，不要直接执行 T0。
+
+## 手动只安装插件
+
+不需要自动生成配置时，也可以使用仓库内的专用脚本：
+
+~~~bash
+INSTALL_PATH="$HOME/klipper-toolchange-stats" KLIPPER_PATH="$HOME/klipper" bash "$HOME/klipper-toolchange-stats/install_klipper_plugins.sh"
+sudo systemctl restart klipper
+~~~
+
+该脚本只链接本仓库的 Klipper extras，并清理本仓库遗留的孤儿链接；它不复制配置、不注入 include、不安装对刀插件、不改 Moonraker，也不主动重启服务。
+
+## 验证安装
+
+### 文件和软链接
+
+~~~bash
+find "$HOME/klipper/klippy/extras" -maxdepth 1 -type l -lname "$HOME/klipper-toolchange-stats/klipper/extras/*" -print
+readlink "$HOME/klipper/klippy/extras/multitool.py"
+test -f "$HOME/printer_data/config/multitool/multitool_config.cfg"
+~~~
+
+readlink 应指向本仓库中的 klipper/extras/multitool.py。配置模式还应有 multihotend.cfg；使用 CxChanger 或对刀时分别检查 change_tool.cfg、calibration.cfg 或 calibration-eddy.cfg。
+
+### Klipper 服务和命令
+
+~~~bash
+sudo systemctl status klipper --no-pager
+QUERY_TOOL_STATUS
+~~~
+
+QUERY_TOOL_STATUS 能输出当前内存工具、myvariables.cfg 中的持久化工具、工具数量和同步设置。确认配置无误并已归位后，再按 [首次安全换头](https://github.com/null01024/klipper-toolchange-stats/wiki/First-Safe-Toolchange) 做低速测试。
+
+## 安装失败与恢复
+
+### 预检失败
+
+常见原因是 root 用户、缺少 git/sudo/systemctl、未找到 klipper.service、Klipper 路径错误或目录不可写。按错误信息修复后重新运行：
+
+~~~bash
+KLIPPER_PATH=/替换为真实/klipper CONFIG_PATH=/替换为真实/config bash "$HOME/klipper-toolchange-stats/install.sh"
+~~~
+
+不要用 root 运行来绕过权限检查。
+
+### Klipper 重启失败
+
+~~~bash
+sudo systemctl status klipper --no-pager
+journalctl -u klipper -n 100 --no-pager
+~~~
+
+优先修复第一个配置错误。若本次 configure 新建了目录，使用安装器输出的具体备份路径恢复：
+
+~~~bash
+CONFIG_PATH="$HOME/printer_data/config"
+mv "$CONFIG_PATH/multitool" "$CONFIG_PATH/multitool.failed-YYYYMMDD"
+mv "$CONFIG_PATH/multitool.backup.RANDOM/multitool" "$CONFIG_PATH/multitool"
+~~~
+
+multitool.backup.RANDOM 和日期都是占位符，必须替换为实际目录名；执行前先用 find "$CONFIG_PATH" -maxdepth 1 -type d -name 'multitool*' -print 确认目标。若 include 是本次新增且新目录仍无法启动，暂时从 printer.cfg 移除这一行，恢复基础 Klipper 后再继续。
+
+### 更新被中止
+
+如果脚本报告插件仓库有未提交修改、分支分叉或 detached HEAD：
+
+~~~bash
+git -C "$HOME/klipper-toolchange-stats" status --short --branch
+git -C "$HOME/klipper-toolchange-stats" branch --show-current
+~~~
+
+先保存或处理本地修改，再重新运行。不要删除仓库目录来“解决”问题，除非已经确认其中没有需要保留的内容。
+
+## 相关页面
+
+- [前置条件与安全须知](https://github.com/null01024/klipper-toolchange-stats/wiki/Prerequisites-and-Safety)
+- [选择硬件模式](https://github.com/null01024/klipper-toolchange-stats/wiki/Choose-Your-Hardware-Mode)
+- [已安装文件与目录结构](https://github.com/null01024/klipper-toolchange-stats/wiki/Installed-Files-and-Directory-Layout)
+- [最小配置](https://github.com/null01024/klipper-toolchange-stats/wiki/Minimal-Configuration)
+- [工具编号与挤出机映射](https://github.com/null01024/klipper-toolchange-stats/wiki/Tool-Numbering-and-Extruders)
+- [备份、更新与卸载](https://github.com/null01024/klipper-toolchange-stats/wiki/Backup-Update-and-Uninstall)
+- [故障排查：启动](https://github.com/null01024/klipper-toolchange-stats/wiki/Troubleshooting-Startup)

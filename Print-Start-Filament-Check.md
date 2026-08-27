@@ -1,6 +1,6 @@
 # 打印前耗材检查
 
-`CHECK_PRINT_FILAMENT` 用于在 `PRINT_START` 中检查本次打印实际会用到的工具通道。它只检查耗材传感器状态，不负责装料、加热、归零或选择起始工具；这些动作仍由你的打印宏和切片器参数负责。
+`CHECK_PRINT_FILAMENT` 用于在 `PRINT_START` 中检查本次打印实际会用到的工具通道。它只检查耗材传感器状态，不负责装料、加热、归零或选择起始工具；这些动作仍由你的打印宏和 OrcaSlicer 参数负责。
 
 ## 依赖
 
@@ -34,34 +34,35 @@ CHECK_PRINT_FILAMENT TOOLS=0,1,2
 
 ## 在 `PRINT_START` 中接入
 
-让切片器把本次 G-code 使用的工具列表传给 `PRINT_START`，并在任何可能移动或加热的动作前调用检查：
+让 OrcaSlicer 把本次 G-code 使用的工具列表传给 `PRINT_START`，并在任何可能移动或加热的动作前调用检查：
 
 ```ini
-[gcode_macro PRINT_START]
+[gcode_macro KTC_PRINT_START]
 gcode:
     {% set tools = params.TOOLS|default("")|string %}
+    {% set initial_tool = params.INITIAL_TOOL|default(0)|int %}
     {% if tools|trim %}
         CHECK_PRINT_FILAMENT TOOLS={tools}
     {% endif %}
 
     # 下面继续放你的归零、加热、Tn、调平等动作
     G28
-    T0
+    T{initial_tool}
 ```
 
-切片器的起始 G-code 示例：
+双工具 OrcaSlicer 2.4.2 的 `打印机起始G-code` 示例：
 
 ```gcode
-PRINT_START BED_TEMP=60 EXTRUDER_TEMP=200 INITIAL_TOOL=0 TOOLS=0,1,
+KTC_PRINT_START BED_TEMP={bed_temperature_initial_layer_single} EXTRUDER_TEMP={first_layer_temperature[initial_tool]} INITIAL_TOOL={initial_tool} TOOLS={if is_extruder_used[0]}0,{endif}{if is_extruder_used[1]}1,{endif}
 ```
 
-建议 `TOOLS` 由切片器根据实际使用的工具自动生成；不要固定写一组可能包含空料通道的编号。省略或传空值时，上面的宏会明确跳过检查，不会默认检查 T0。`INITIAL_TOOL` 是你自己的宏参数，与 `CHECK_PRINT_FILAMENT` 的 `TOOLS` 没有自动关联。
+`TOOLS` 由 OrcaSlicer 的 `is_extruder_used` 条件根据实际使用工具生成；三工具及以上按相同格式继续增加索引。不要固定写一组可能包含空料通道的编号。省略或传空值时，上面的宏会明确跳过检查，不会默认检查 T0。`INITIAL_TOOL` 是宏参数，与 `CHECK_PRINT_FILAMENT` 的 `TOOLS` 没有自动关联。完整模板见 [OrcaSlicer 2.4.2 配置](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)。
 
 如果打印宏会在检查前就调用 `Tn`，那么无料检查可能已经在换头阶段失败；为用户提供清晰的打印前错误，应把 `CHECK_PRINT_FILAMENT` 放在 `PRINT_START` 的前段。
 
 ```mermaid
 sequenceDiagram
-    participant S as 切片器
+    participant S as OrcaSlicer
     participant P as PRINT_START
     participant F as multitool_filament
     participant K as Klipper

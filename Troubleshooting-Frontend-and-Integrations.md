@@ -140,6 +140,6 @@ Moonraker component 对每个通道写入 `laneN`。没有有效 ID 时写入空
 
 **恢复**
 
-选择一个实际存在且应作为默认目标的 `[extruderN]`，或留空关闭覆写；多工具打印的切片器/宏应显式传入正确 `EXTRUDER`，不要依赖不明确的默认值。
+选择一个实际存在且应作为默认目标的 `[extruderN]`，或留空关闭覆写；OrcaSlicer 生成的 G-code 或宏应显式传入正确 `EXTRUDER`，不要依赖不明确的默认值。
 
 相关页面：[Mainsail 前端](https://github.com/null01024/klipper-toolchange-stats/wiki/Mainsail-Frontend)、[Spoolman](https://github.com/null01024/klipper-toolchange-stats/wiki/Spoolman)、[OrcaSlicer lane data](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Lane-Data)、[状态参考](https://github.com/null01024/klipper-toolchange-stats/wiki/Status-Reference)。

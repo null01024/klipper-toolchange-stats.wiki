@@ -130,7 +130,7 @@ HELP CHANGE_TOOL
 1. 修改 [multitool] tool_count。
 2. 增加或移除对应 [extruderN]、传感器、风扇、耗材引脚和停靠变量。
 3. 更新对刀配置的 variable_tool_count，如果正在使用该配置。
-4. 检查切片器工具映射，保证切片器发出的 T 编号在 0 到 tool_count - 1 内。
+4. 检查 OrcaSlicer 工具映射，保证 OrcaSlicer 发出的 T 编号在 0 到 tool_count - 1 内。
 5. 重启 Klipper，执行 QUERY_TOOL_STATUS，再做逐工具低速验证。
 
 减少数量不会自动删除 myvariables.cfg 里旧工具的持久化变量；它们会被忽略，但文件仍可能包含旧的料盘/偏移值。确认不再需要后再按 [恢复与状态修复](https://github.com/null01024/klipper-toolchange-stats/wiki/Recovery-and-State-Repair) 清理。
@@ -147,7 +147,7 @@ tool_count 已经包含 T1，但 [extruder1] section 不存在或被条件 inclu
 
 ### T0 与 T1 的物理顺序相反
 
-插件不会根据停靠坞位置自动推断工具号。保持配置、线缆、停靠变量和切片器的编号一致；需要重新编号时，整体迁移 section 和持久化变量，不要只改一个名字。
+插件不会根据停靠坞位置自动推断工具号。保持配置、线缆、停靠变量和 OrcaSlicer 的编号一致；需要重新编号时，整体迁移 section 和持久化变量，不要只改一个名字。
 
 ## 相关页面
 

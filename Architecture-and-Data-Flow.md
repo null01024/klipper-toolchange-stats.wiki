@@ -8,7 +8,7 @@
 
 ```mermaid
 flowchart LR
-    User[用户 / 切片器 G-code]
+    User[用户 / OrcaSlicer G-code]
     Main[Klipper extras: multitool]
     Hooks[用户宏: release / pickup]
     Clamp[可选: multitool_clamp]

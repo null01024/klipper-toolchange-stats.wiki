@@ -37,7 +37,7 @@ T2 热端 + T2 E 步进机
 | sync_active_extruder | True | True |
 | sync_extruder_motion | True | False |
 | extruder_motion_sync_stepper | 共享物理步进机的 section 名称，通常是 extruder | 不使用；可保留默认值，但不会调用同步 |
-| default_pressure_advance_extruder | 共享物理步进机，通常是 extruder | 建议留空，要求切片器或宏显式指定 EXTRUDER |
+| default_pressure_advance_extruder | 共享物理步进机，通常是 extruder | 建议留空，要求 OrcaSlicer 生成的 G-code 或宏显式指定 EXTRUDER |
 | [extruderN] | T0 完整；T1 及以后只负责温控 | 每个工具完整，含自己的步进和驱动配置 |
 
 sync_active_extruder 不应在正常模式下关闭。主模块在换头完成、恢复状态和启动时会调用 ACTIVATE_EXTRUDER；关闭它会同时跳过运动队列同步，导致活动挤出机状态不符合预期。
@@ -119,7 +119,7 @@ extruder_motion_sync_stepper: extruder
 default_pressure_advance_extruder:
 ~~~
 
-空值表示关闭插件对未指定 EXTRUDER 的 SET_PRESSURE_ADVANCE 默认目标覆写。切片器或宏应明确指定每个工具的压力提前目标。
+空值表示关闭插件对未指定 EXTRUDER 的 SET_PRESSURE_ADVANCE 默认目标覆写。OrcaSlicer 生成的 G-code 或宏应明确指定每个工具的压力提前目标。
 
 ### 每个工具完整配置
 

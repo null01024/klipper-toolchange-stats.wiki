@@ -114,7 +114,7 @@ default_pressure_advance_extruder: extruder
 SET_PRESSURE_ADVANCE EXTRUDER=extruder1 ADVANCE=0.04
 ```
 
-插件不会根据工具自动猜测每个工具的 Pressure Advance 值；请在独立的校准和切片器策略中管理，并确保未指定目标时不会误作用到不存在的 section。
+插件不会根据工具自动猜测每个工具的 Pressure Advance 值；请在独立校准和 OrcaSlicer 配置中管理，并确保未指定目标时不会误作用到不存在的 section。
 
 ## 验证与预期结果
 

@@ -89,7 +89,7 @@ http://<moonraker-host>:7125/server/database/item?namespace=lane_data
 
 不要把该 API URL 填入 `主机名，IP或者URL` 或 Spoolman 地址栏；物理打印机中填写的是 Moonraker 基础地址，OrcaSlicer 自己请求数据库接口。反向代理或非默认端口以实际可访问的基础地址为准。
 
-不需要为每个 lane 再创建一套 Klipper 宏。lane0 对应 T0，lane1 对应 T1，依此类推；实际工具数量来自 [multitool] 的 tool_count。切片器发出的工具选择仍是 T0、T1 等 G-code，详见 [切片器配置](https://github.com/null01024/klipper-toolchange-stats/wiki/Slicer-Configuration)。
+不需要为每个 lane 再创建一套 Klipper 宏。lane0 对应 T0，lane1 对应 T1，依此类推；实际工具数量来自 [multitool] 的 tool_count。OrcaSlicer 发出的工具选择仍是 T0、T1 等 G-code，详见 [OrcaSlicer 2.4.2 配置](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)。
 
 ## 用 API 验证
 

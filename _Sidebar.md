@@ -41,7 +41,6 @@
 - [Spoolman](https://github.com/null01024/klipper-toolchange-stats/wiki/Spoolman)
 - [OrcaSlicer 2.4.2 配置](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)
 - [OrcaSlicer lane_data](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Lane-Data)
-- [通用切片器配置](https://github.com/null01024/klipper-toolchange-stats/wiki/Slicer-Configuration)
 - [PRINT_START / PRINT_END](https://github.com/null01024/klipper-toolchange-stats/wiki/Print-Start-and-Print-End)
 
 ## 运维

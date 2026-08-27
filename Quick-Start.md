@@ -293,9 +293,9 @@ t1_offset_x / t1_offset_y / t1_offset_z
 
 先建立基准工具，再校准其他工具。完整流程见[工具偏移](https://github.com/null01024/klipper-toolchange-stats/wiki/Tool-Offsets)、[Touch Z](https://github.com/null01024/klipper-toolchange-stats/wiki/Touch-Z)和[外部校准方案](https://github.com/null01024/klipper-toolchange-stats/wiki/External-Calibration-Options)。
 
-## 11. 配置切片器并完成第一个打印
+## 11. 配置 OrcaSlicer 并完成第一个打印
 
-在切片器中建立与 Klipper 完全相同数量、顺序和喷嘴参数的工具：
+在 OrcaSlicer 中建立与 Klipper 完全相同数量、顺序和喷嘴参数的工具：
 
 ```text
 OrcaSlicer 挤出机 1 -> Klipper T0 -> [extruder]
@@ -311,7 +311,7 @@ OrcaSlicer 2.4.2 用户先完成以下最低配置：
 5. 按 [PRINT_START / PRINT_END](https://github.com/null01024/klipper-toolchange-stats/wiki/Print-Start-and-Print-End) 建立宏，再填写对应的 `打印机起始G-code` 和 `打印机结束G-code`；
 6. 第一次测试在 `工艺 -> 材料 -> 擦拭塔` 中关闭 `启用`。
 
-完整的占位符、生成 G-code 检查、Moonraker 连接和可选擦拭塔流程见 [OrcaSlicer 2.4.2 配置](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)。使用其他切片器时，按[通用切片器配置](https://github.com/null01024/klipper-toolchange-stats/wiki/Slicer-Configuration)建立同样的 `T0`、`T1` 接口。
+完整的占位符、生成 G-code 检查、Moonraker 连接和可选擦拭塔流程见 [OrcaSlicer 2.4.2 配置](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)。
 
 工具切换 G-code 使用普通的 `T0`、`T1`，不要再套一层同名宏。第一次测试模型应只使用两个已验证工具，尺寸小、层数少、速度低，并方便观察 XY 对齐和 Z 高度。操作员必须全程在机器旁。
 

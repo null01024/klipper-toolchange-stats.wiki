@@ -61,7 +61,7 @@ gcode:
 
 仓库模板中的初始值是 `feed_safe=15000`、`feed_fast=1200`、`feed_slow=400`、`dock_shift_x=-3.5`、`dock_dodge_y=14`、`dock_safe_y=25`，以及各坞位为 `0`。这些是模板默认值，不是可直接用于你的机构的校准结果；第一次调试必须改成低速并实测。
 
-`tool_count` 为多少，就必须提供从 `t0` 到 `t{tool_count-1}` 的变量；不要把不存在的工具号写进切片器或配置。
+`tool_count` 为多少，就必须提供从 `t0` 到 `t{tool_count-1}` 的变量；不要把不存在的工具号写进 OrcaSlicer 或配置。
 
 ## 释放路径
 

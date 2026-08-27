@@ -11,7 +11,6 @@
 - [工具偏移](https://github.com/null01024/klipper-toolchange-stats/wiki/Tool-Offsets)
 - [打印开始与打印结束](https://github.com/null01024/klipper-toolchange-stats/wiki/Print-Start-and-Print-End)
 - [OrcaSlicer lane_data 同步](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Lane-Data)
-- [通用切片器配置](https://github.com/null01024/klipper-toolchange-stats/wiki/Slicer-Configuration)
 
 ## 开始前的条件
 

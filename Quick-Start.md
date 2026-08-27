@@ -421,8 +421,14 @@ OrcaSlicer 2.4.2 至少完成以下设置：
 2. 让 OrcaSlicer 的挤出机数量等于 `tool_count`；
 3. 关闭 `单挤出机多材料` 和 `手动更换丝材`；
 4. 如果偏移由本插件管理，把 OrcaSlicer 中每个挤出机的 X/Y 偏移设为 `0`，不要在两个位置重复补偿；
-5. 把 `耗材丝更换 G-code` 留空，让切片结果直接使用 `T0`、`T1`；
-6. 第一次测试先关闭擦拭塔。
+5. 把 `耗材丝更换 G-code` 留空，让切片结果直接使用 `T0`、`T1`。
+
+**推荐配置（可以暂时跳过）：**
+
+- 从第一次多工具测试开始使用擦拭塔：在 `工艺 -> 材料 -> 擦拭塔`（部分界面显示为“擦料塔”）中打开 `启用`，在 `打印机设置 -> 材料 -> 擦拭塔` 中把类型设为 `类型 2`，并在 `打印机设置 -> 基础信息 -> 高级` 中启用 `使用相对E距离`；
+- 启用擦拭塔时，保持 `在擦拭塔上换头` 关闭，机械停靠、释放和抓取仍由插件负责。
+
+擦拭塔可以清理喷嘴残料并让出料更稳定，通常能改善换头后的打印效果，因此本教程推荐开启。但它不是安装或换头成功的验收条件；暂时不开启时也可以继续完成本页。
 
 完整界面位置和打印起止代码见[OrcaSlicer 2.4.2 配置](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)和[PRINT_START / PRINT_END](https://github.com/null01024/klipper-toolchange-stats/wiki/Print-Start-and-Print-End)。
 
@@ -430,8 +436,9 @@ OrcaSlicer 2.4.2 至少完成以下设置：
 
 1. 每个已配置工具分别完成小型单工具打印；只有一个工具时只测试 T0；
 2. 确认温度、风扇、送丝方向和偏移都正确；
-3. 有两个及以上工具时，再打印尺寸小、层数少、速度低的双工具对齐模型；
-4. 操作员全程留在机器旁，随时准备停止。
+3. 有两个及以上工具时，再打印尺寸小、层数少、速度低的双工具对齐模型，推荐让这次测试包含类型 2 擦拭塔；
+4. 如果启用了擦拭塔，切片后确认塔位于可打印区域内，与模型留有间距，并检查模型、擦拭塔和工具坞之间的移动路径；
+5. 操作员全程留在机器旁，随时准备停止。
 
 确认基础打印稳定后，再逐项启用[夹紧检测](https://github.com/null01024/klipper-toolchange-stats/wiki/Clamp-Detection)、[耗材检测](https://github.com/null01024/klipper-toolchange-stats/wiki/Filament-Detection)、[断料续打](https://github.com/null01024/klipper-toolchange-stats/wiki/Runout-Continuation)、[Spoolman](https://github.com/null01024/klipper-toolchange-stats/wiki/Spoolman)等进阶功能。一次只增加一个功能，便于发现问题来源。
 

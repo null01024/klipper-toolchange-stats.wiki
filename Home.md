@@ -1,94 +1,80 @@
-# klipper-toolchange-stats 完整中文教程
+# klipper-toolchange-stats
 
-`klipper-toolchange-stats` 是一个 Klipper 多热端 / 多工具头换头框架。它注册 `T0`、`T1`、`UNTOOL` 等命令，并把机械换头、工具状态、温度、挤出机同步、工具偏移、耗材检测、断料续打、统计、Spoolman 和 OrcaSlicer 数据串成一条可检查的流程。
+`klipper-toolchange-stats` 为 Klipper 多热端 / 多工具头设备提供一套完整的换头流程。它把工具切换、耗材检测、工具偏移、换头统计以及 Mainsail、Spoolman、OrcaSlicer 联动集中到一起，让你能看清当前状态，也更容易发现问题。
 
-> **机械安全提示**：插件不会知道你的停靠坞坐标、避障路径和夹持机构是否安全。第一次动作前必须关闭加热、移除打印件和障碍物、降低速度，并把手放在急停或断电开关旁。默认换头钩子会主动报错；在替换成真实机械动作之前，它不能用于打印。
+**第一次使用：** [从零开始安装](https://github.com/null01024/klipper-toolchange-stats/wiki/Quick-Start) · [安装前要准备什么](https://github.com/null01024/klipper-toolchange-stats/wiki/Prerequisites-and-Safety) · [配置 OrcaSlicer](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)
 
-## 从这里开始
+> **机械安全提示**：软件不知道你的停靠位置、避障路径和夹持机构是否安全。第一次动作前请关闭加热、移除打印件和障碍物、降低速度，并把手放在急停或断电开关旁。默认换头动作只是安全占位，必须先替换并验证，才能用于打印。
 
-- **第一次安装**：[Quick Start：从零到第一次安全换头](https://github.com/null01024/klipper-toolchange-stats/wiki/Quick-Start)
-- **使用 OrcaSlicer 打印**：[OrcaSlicer 2.4.2 配置](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)
-- **完整安装说明**：[安装](https://github.com/null01024/klipper-toolchange-stats/wiki/Installation)
-- **已有插件，只查参数**：[配置参考](https://github.com/null01024/klipper-toolchange-stats/wiki/Configuration-Reference)
-- **遇到启动错误**：[启动故障排查](https://github.com/null01024/klipper-toolchange-stats/wiki/Troubleshooting-Startup)
-- **遇到机械换头失败**：[换头故障排查](https://github.com/null01024/klipper-toolchange-stats/wiki/Troubleshooting-Toolchange)
+## 所有工具，一屏看清
 
-完整目录始终显示在页面侧栏中。
+完成后端配置、安装内置 Mainsail 前端，并让 Mainsail 成功连接到这台 Klipper 后，仪表盘会出现“换头系统”面板。你可以在这里看到当前工具、各通道耗材、断料续打顺序、换头耗时和工具偏移。
 
-## 这套教程覆盖什么
+![Mainsail 换头系统完整界面](https://raw.githubusercontent.com/null01024/klipper-toolchange-stats/main/img/web_preview.png)
 
-教程从一台已经能正常运行 Klipper 的机器开始，走完以下闭环：
+前端会根据已启用的功能显示内容。没有配置耗材检测、偏移、统计或 Spoolman 时，对应信息不会出现，这是正常现象。
 
-1. 判断机器是共享物理 E 步进还是每个工具独立 E 步进。
-2. 安装 Klipper 插件和可选 Moonraker / Mainsail 组件。
-3. 建立 `T0 -> [extruder]`、`T1 -> [extruder1]` 的编号关系。
-4. 实现自定义换头钩子，或配置 CxChanger 示例方案。
-5. 低速验证第一次抓取、切换和卸载。
-6. 校准并应用 XYZ 工具偏移。
-7. 配置 OrcaSlicer，并完成第一个双工具测试打印。
-8. 按需启用夹紧检测、耗材检测、断料续打、统计、Spoolman 和 OrcaSlicer 联动。
-9. 掌握状态修复、更新、备份、卸载和故障定位方法。
+## 1. 工具切换：知道正在使用哪一个工具
 
-教程不会替你决定 MCU 引脚、CAN UUID、停靠坞坐标、探测深度或安全速度。这些值必须按自己的硬件测量。
+- `T0`、`T1`、`T2` 代表不同工具，绿色按钮表示当前工具。
+- 设备空闲并完成安全验证后，点击其他工具按钮可以切换；点击当前绿色工具会执行卸载，打印时则由切片文件中的命令控制。
+- 启用统计功能后，完整换头通常依次显示“释放”“抓取”“等温”；首次抓取或只卸载工具时，只显示实际执行的阶段。
+- 绿色脉冲表示正在处理的工具，其他工具会暂时变暗。
 
-## 系统结构
+![工具切换过程动画](https://raw.githubusercontent.com/wiki/null01024/klipper-toolchange-stats/images/home-toolchange.gif)
 
-```mermaid
-flowchart TD
-    S[save_variables 持久化] --> M[multitool 主模块]
-    E[extruder / extruder1 / ...] --> M
-    M --> H[释放与抓取钩子]
-    C[multitool_clamp] --> M
-    F[multitool_filament] --> M
-    M --> O[multitool_offsets]
-    Z[multitool_touch_z 或外部校准] --> O
-    M --> T[multitool_stats]
-    M --> W[Moonraker multitool_lane_data]
-    W --> P[Spoolman / OrcaSlicer / 前端]
-```
+动画使用真实的 Mainsail 换头面板和演示状态录制，只表示前端收到的状态，不代表机械动作已经通过安全验证。
 
-只有 `[multitool]`、`[save_variables]`、挤出机映射和两个机械钩子是核心必需项。其余模块都可以在核心换头稳定后单独启用。
+详细说明：[第一次安全换头](https://github.com/null01024/klipper-toolchange-stats/wiki/First-Safe-Toolchange) · [基础操作](https://github.com/null01024/klipper-toolchange-stats/wiki/Basic-G-Code-Usage) · [一次换头经历哪些步骤](https://github.com/null01024/klipper-toolchange-stats/wiki/Toolchange-Lifecycle) · [CxChanger 示例](https://github.com/null01024/klipper-toolchange-stats/wiki/CxChanger-Worked-Example)
 
-## 先判断硬件模式
+## 2. 耗材检测：断料后按顺序继续打印
 
-| 模式 | 常见结构 | 关键配置 |
-| --- | --- | --- |
-| 共享物理 E 步进 | 多个可切换热端，共用一套送料步进 | 通常保持 `sync_active_extruder: True` 和 `sync_extruder_motion: True` |
-| 独立 E 步进 | 每个完整工具头有自己的挤出机步进 | 通常保持 `sync_active_extruder: True`，设置 `sync_extruder_motion: False` |
+- 配置耗材传感器后，每个工具会显示“有料”“空”或“状态未知”。
+- 可以把使用相同耗材的工具排成续打组，例如 `T2 -> T1`。
+- 只有正在打印、断料的是当前工具、已配置续打组，并且组内存在明确“有料”的替代工具时，才会自动续打。
+- 如果设置了继续消耗长度，T2 断料后会先用完送料管中的残余耗材，再自动切换到 T1；设为 0 时会立即进入续打处理。
+- 没有配置续打组时只会更新耗材状态；已经配置续打组但没有可用替代工具时，打印机会暂停。
 
-这两个模式不能凭“有几个 `[extruderN]`”判断，必须看物理送料步进。详见[选择硬件模式](https://github.com/null01024/klipper-toolchange-stats/wiki/Choose-Your-Hardware-Mode)。
+![断料续打过程动画](https://raw.githubusercontent.com/wiki/null01024/klipper-toolchange-stats/images/home-runout-continuation.gif)
 
-## 推荐学习顺序
+橙色脉冲表示检测到断料的通道；进度条表示送料管中剩余耗材的消耗进度。动画中的工具编号和长度只是示例。
 
-### 第一阶段：只让核心换头稳定
+详细说明：[耗材检测](https://github.com/null01024/klipper-toolchange-stats/wiki/Filament-Detection) · [断料续打](https://github.com/null01024/klipper-toolchange-stats/wiki/Runout-Continuation) · [传感器与断料排错](https://github.com/null01024/klipper-toolchange-stats/wiki/Troubleshooting-Sensors-and-Runout)
 
-[前置条件与安全](https://github.com/null01024/klipper-toolchange-stats/wiki/Prerequisites-and-Safety) -> [安装](https://github.com/null01024/klipper-toolchange-stats/wiki/Installation) -> [最小配置](https://github.com/null01024/klipper-toolchange-stats/wiki/Minimal-Configuration) -> [第一次安全换头](https://github.com/null01024/klipper-toolchange-stats/wiki/First-Safe-Toolchange)
+## 3. 工具偏移：让不同喷嘴落在同一个位置
 
-### 第二阶段：校准并开始打印
+- 可以为每个工具保存相对于基准工具的 X、Y、Z 偏移。
+- 启用偏移功能后，切换工具时会自动应用对应偏移，前端会标出基准工具、当前工具和未校准工具。
+- 自适应 Z 和 Touch Z 都是可选功能，可以在基础换头稳定后再启用。
+- 偏移值必须通过实际测量得到，不能直接照抄其他机器的数据。
 
-[工具偏移](https://github.com/null01024/klipper-toolchange-stats/wiki/Tool-Offsets) -> [外部校准方案](https://github.com/null01024/klipper-toolchange-stats/wiki/External-Calibration-Options) 或 [Touch Z](https://github.com/null01024/klipper-toolchange-stats/wiki/Touch-Z) -> [PRINT_START / PRINT_END](https://github.com/null01024/klipper-toolchange-stats/wiki/Print-Start-and-Print-End) -> [OrcaSlicer 2.4.2 配置](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)
+详细说明：[工具偏移](https://github.com/null01024/klipper-toolchange-stats/wiki/Tool-Offsets) · [自适应 Z](https://github.com/null01024/klipper-toolchange-stats/wiki/Adaptive-Z-Offset) · [Touch Z](https://github.com/null01024/klipper-toolchange-stats/wiki/Touch-Z) · [其他校准方案](https://github.com/null01024/klipper-toolchange-stats/wiki/External-Calibration-Options)
 
-### 第三阶段：逐个增加安全和自动化功能
+## 4. 换头统计与外部工具联动
 
-[夹紧检测](https://github.com/null01024/klipper-toolchange-stats/wiki/Clamp-Detection) -> [耗材检测](https://github.com/null01024/klipper-toolchange-stats/wiki/Filament-Detection) -> [断料续打](https://github.com/null01024/klipper-toolchange-stats/wiki/Runout-Continuation) -> [换头统计](https://github.com/null01024/klipper-toolchange-stats/wiki/Toolchange-Statistics)
+- 统计本次打印和历史累计的换头次数、总耗时以及平均每次耗时。
+- 把换头拆成释放、抓取和等待温度三个阶段，方便判断时间主要花在哪里。
+- 使用 Spoolman 时，可以把料盘颜色、材料和剩余量关联到具体工具。
+- 使用 OrcaSlicer 时，可以同步工具颜色、材料和温度；详细页面会说明所需的数据连接。
 
-### 第四阶段：连接前端与外部系统
+![Mainsail 中的换头统计和工具偏移](https://raw.githubusercontent.com/wiki/null01024/klipper-toolchange-stats/images/home-stats-offsets.png)
 
-[内置 Mainsail 前端](https://github.com/null01024/klipper-toolchange-stats/wiki/Mainsail-Frontend) -> [Spoolman](https://github.com/null01024/klipper-toolchange-stats/wiki/Spoolman) -> [OrcaSlicer lane_data](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Lane-Data)
+图片上半部分是本次与累计换头统计，下半部分是每个工具的 XYZ 偏移；图中数值均为演示数据。
 
-## 前端效果
+详细说明：[换头统计](https://github.com/null01024/klipper-toolchange-stats/wiki/Toolchange-Statistics) · [Spoolman](https://github.com/null01024/klipper-toolchange-stats/wiki/Spoolman) · [OrcaSlicer 数据同步](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Lane-Data) · [Mainsail 前端](https://github.com/null01024/klipper-toolchange-stats/wiki/Mainsail-Frontend)
 
-![Mainsail 工具切换面板](https://raw.githubusercontent.com/null01024/klipper-toolchange-stats/main/img/web_preview.png)
+## 不需要一次启用所有功能
 
-Mainsail 的编译产物已经内置在插件仓库的 `mainsail/` 目录中，安装脚本可以直接部署，不需要再下载独立的前端仓库。当前项目只维护这套 Mainsail 前端集成。
+建议先完成安装和第一次安全换头，再逐项增加耗材检测、断料续打、偏移校准、统计和外部工具联动。这样出现问题时，更容易知道应该检查哪一部分。
 
-前端只是状态显示和操作入口。面板显示正常不代表机械路径、传感器电平或偏移已经验证；最终验收仍要以受控实机测试为准。
+本项目既可用于共享送料步进的多热端结构，也可用于每个工具带独立挤出机的结构。不了解自己属于哪一种时，请先阅读[选择硬件模式](https://github.com/null01024/klipper-toolchange-stats/wiki/Choose-Your-Hardware-Mode)。
 
-## 文档和代码的边界
+## 开始使用
 
-- Wiki 以插件源码中的实际命令、默认值和状态字段为准。
-- CxChanger 是可选的机械方案示例，不是唯一支持的结构。
-- `tools_calibrate.py` 和 `tool_eddy_calibration.py` 属于外部项目；本 Wiki 只说明与本插件的集成边界，并链接到上游说明。
-- 仓库当前没有覆盖实机机械动作的自动化测试，因此每个高风险页面都提供人工验证清单。
+- **第一次安装：** [Quick Start：从零到第一次安全换头](https://github.com/null01024/klipper-toolchange-stats/wiki/Quick-Start)
+- **准备开始切片：** [OrcaSlicer 2.4.2 配置](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)
+- **已有配置，只查参数：** [配置参考](https://github.com/null01024/klipper-toolchange-stats/wiki/Configuration-Reference)
+- **遇到问题：** [启动失败](https://github.com/null01024/klipper-toolchange-stats/wiki/Troubleshooting-Startup) · [换头失败](https://github.com/null01024/klipper-toolchange-stats/wiki/Troubleshooting-Toolchange) · [前端异常](https://github.com/null01024/klipper-toolchange-stats/wiki/Troubleshooting-Frontend-and-Integrations)
+- **先看看别人常问什么：** [常见问题](https://github.com/null01024/klipper-toolchange-stats/wiki/FAQ)
 
-发现文档与当前代码不一致时，请在[项目 Issues](https://github.com/null01024/klipper-toolchange-stats/issues)中附上插件提交号、相关配置和完整错误信息。
+完整文档目录始终显示在页面侧栏中。发现文档与当前代码不一致时，请在[项目 Issues](https://github.com/null01024/klipper-toolchange-stats/issues)中附上插件提交号、相关配置和完整错误信息。

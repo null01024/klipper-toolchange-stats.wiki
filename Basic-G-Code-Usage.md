@@ -4,6 +4,8 @@
 
 执行任何机械命令前都应空载、低速、准备急停，并用 `M400` 等待前一段运动结束。
 
+日常手动换头不必先输入命令：在 Mainsail“换头系统”面板中点击非当前工具的编号即可切换，再次点击当前绿色编号即可卸下。配置 Spoolman 后，点击工具上方的料盘图形可以选择已有料盘。本页保留命令，主要用于宏、切片 G-code、精确诊断和前端不可用时的操作。
+
 ## 工具切换
 
 | 命令 | 作用 | 说明 |
@@ -47,7 +49,7 @@ QUERY_TOOL_STATUS
 
 ## Spoolman 与 lane data
 
-如果使用 Spoolman，可以把料盘 ID 绑定到工具通道：
+如果使用 Spoolman，优先在“换头系统”面板中点击目标工具上方的料盘图形并选择已有料盘。前端不能清除绑定；需要清除、编写宏或排障时使用下面的命令：
 
 ```gcode
 SET_TOOL_SPOOL_ID TOOL=0 SPOOL_ID=123
@@ -115,7 +117,12 @@ QUERY_TOOL_STATUS
 
 ## 验证与预期结果
 
-在没有打印任务时运行：
+普通用户应按 [Quick Start](https://github.com/null01024/klipper-toolchange-stats/wiki/Quick-Start) 使用归零控件和工具按钮逐步验证。预期绿色工具编号依次对应 T0、T1、无工具，机械路径和夹紧状态符合现场观察。
+
+<details>
+<summary>从控制台验证命令接口</summary>
+
+在没有打印任务时逐条运行：
 
 ```gcode
 M104 T0 S0
@@ -133,6 +140,8 @@ M400
 QUERY_TOOL_STATUS
 ```
 
-预期：三次查询分别反映 T0、T1、无工具；低于 `50` °C 不会因为等待冷却而停住；机械路径和夹紧状态符合现场观察。
+三次查询应分别反映 T0、T1、无工具；低于 `50` °C 不会因为等待冷却而停住。不要整段粘贴，每次机械动作后都要先现场确认。
+
+</details>
 
 相关页面：[工具编号与挤出机](https://github.com/null01024/klipper-toolchange-stats/wiki/Tool-Numbering-and-Extruders)、[换头完整生命周期](https://github.com/null01024/klipper-toolchange-stats/wiki/Toolchange-Lifecycle)、[状态与持久化](https://github.com/null01024/klipper-toolchange-stats/wiki/State-and-Persistence)。

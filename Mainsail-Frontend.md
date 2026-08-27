@@ -69,20 +69,42 @@ bash install.sh
 
 - [multitool] 提供 current_tool、tool_count、tools、spool_ids 和换头过程状态；
 - [multitool_filament] 提供 loaded 和 runout 状态；
+- [multitool_clamp] 提供夹具状态；
 - [multitool_stats] 提供换头统计；
-- [multitool_offsets]、[multitool_touch_z] 等模块提供各自的校准状态。
+- [multitool_offsets] 提供最近应用的偏移状态。
 
 ![Mainsail 前端预览](https://raw.githubusercontent.com/null01024/klipper-toolchange-stats/main/img/web_preview.png)
 
 网页只是状态展示和命令入口。工具坞坐标、夹紧传感器、耗材传感器和校准值仍必须在后端配置并在真实机器上验证。
 
+## 哪些可以直接操作
+
+| 面板内容 | 能否操作 | 说明 |
+| --- | --- | --- |
+| 工具编号按钮 | 可以 | 仅在确认打印机空闲时使用：点击非当前工具发送 `Tn`；再次点击当前绿色工具发送 `UNTOOL`。必须先归零并确认机械路径安全。 |
+| 工具上方的料盘图形 | 可以 | 配置 Spoolman 后可打开已有料盘选择窗口；不能创建料盘或清除绑定。 |
+| 耗材状态与续打组 | 只读 | 显示已装载、空、未知和组顺序；引脚与组成员仍在 Klipper 配置中修改。 |
+| 断料与换头横幅 | 只读 | 只在流程进行期间显示路线、阶段和进度，结束后不会保留成历史记录。 |
+| 夹具、统计和偏移 | 只读 | 用于快速查看后端状态，不能代替开关验证、偏移校准或持久化数据检查。 |
+| Touch Z、lane data、状态修复 | 不在此面板操作 | 按各自 Wiki 页面完成，必要时使用控制台命令。 |
+
+![耗材与夹具状态](https://raw.githubusercontent.com/wiki/null01024/klipper-toolchange-stats/images/filament-clamp-status.png)
+
+![Spoolman 料盘选择窗口](https://raw.githubusercontent.com/wiki/null01024/klipper-toolchange-stats/images/spoolman-tool-selection.png)
+
+两张图片均使用匿名演示数据。未配置 `[multitool_filament]` 时，工具会按有料绘制，不能据此判断传感器正常；偏移表默认按 `tN_offset_*` 显示并把 T0 标为校准基准，自适应运行基准或自定义 `save_prefix` 场景仍以后端和实际校准为准。
+
+不要用按钮是否变灰来判断能否安全换头：正常打印时按钮通常会禁用，但暂停状态下仍可能可用。打印或暂停期间都不要手动点击工具按钮，除非正在执行经过验证的专用恢复流程。
+
 ## 手动检查前端是否接通
 
-1. 在 Mainsail 的 Klipper 控制台执行 QUERY_TOOL_STATUS，确认有 current_tool 和 T0..Tn。
-2. 启用了耗材模块时执行 QUERY_FILAMENT_STATUS，确认各通道返回“已装载”“已卸载”或“未知”。
-3. 在已经归零且工具路径经过低速空载验证后，执行一次 T0 或 T1，确认 current_tool 会变化。
-4. 刷新浏览器并重新打开 Mainsail，排除旧静态文件缓存。
-5. 确认 Mainsail 连接的是运行该 Klipper 实例的 Moonraker，而不是另一台打印机。
+1. 打开“换头系统”面板，确认工具数量与 `tool_count` 一致。
+2. 启用了耗材模块时逐个插拔耗材，确认对应工具在百分比或 `--`、`空` 和启动阶段的 `?` 之间正确变化。
+3. 在已经归零且工具路径经过低速空载验证后，点击一个工具编号，确认完成后只有实际挂载工具的编号变绿。
+4. 配置 Spoolman 后点击料盘图形，确认选择窗口能加载已有料盘。
+5. 刷新浏览器并重新打开 Mainsail，确认状态仍能恢复，并核对当前连接的是正确打印机。
+
+如果面板缺失、界面不刷新或状态与实物不一致，再使用 `QUERY_TOOL_STATUS`、`QUERY_FILAMENT_STATUS` 和对应故障排查页面区分前端缓存、后端配置与传感器问题。
 
 ## 排错
 

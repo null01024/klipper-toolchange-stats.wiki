@@ -22,7 +22,7 @@ Spoolman 不是换头核心的硬性依赖。没有 Spoolman 时，T0、T1、UNT
 
 ## 配置 Moonraker
 
-先在 Spoolman 服务端完成安装、登录和料盘创建。记录每个料盘的数字 ID，不要把 Spoolman 的名称或颜色文字填到 SPOOL_ID。
+先在 Spoolman 服务端完成安装、登录和料盘创建。Mainsail 只能从已有料盘中选择，不能代替 Spoolman 创建或删除库存记录。
 
 在运行该打印机的 moonraker.conf 中加入或确认：
 
@@ -49,14 +49,19 @@ sync_active_spool: True
 
 ## 把工具通道关联到料盘
 
-在 Klipper 控制台逐个设置：
+![在换头面板中选择 Spoolman 料盘](https://raw.githubusercontent.com/wiki/null01024/klipper-toolchange-stats/images/spoolman-tool-selection.png)
 
-~~~gcode
-SET_TOOL_SPOOL_ID TOOL=0 SPOOL_ID=<T0对应的料盘ID>
-SET_TOOL_SPOOL_ID TOOL=1 SPOOL_ID=<T1对应的料盘ID>
-~~~
+> 图片使用匿名演示料盘。真实名称、材料、颜色和余量来自你的 Spoolman 服务。
 
-该命令会同时更新内存值和 [save_variables] 中的持久化值。插件使用的键名是：
+推荐直接在 Mainsail 中操作：
+
+1. 打开“换头系统”面板，在目标工具编号上方点击料盘图形。
+2. 在“选择料盘”窗口中通过名称、材料、厂商或 ID 搜索。
+3. 点击所需料盘所在的整行完成关联。
+4. 回到工具面板，确认该工具的料盘颜色、余量百分比和悬停信息已经更新。
+5. 在开始打印前完成所有工具的绑定，避免打印途中误改映射。
+
+选择后，前端会为目标工具发送 `SET_TOOL_SPOOL_ID`，插件同时更新内存值和 `[save_variables]` 中的持久化值。插件使用的键名是：
 
 ~~~text
 tool_0_spool_id
@@ -64,13 +69,25 @@ tool_1_spool_id
 ...
 ~~~
 
-要解除关联，将 SPOOL_ID 设为 0：
+前端目前不能清除关联。需要清空某个工具时，在 Klipper 控制台执行：
 
 ~~~gcode
 SET_TOOL_SPOOL_ID TOOL=1 SPOOL_ID=0
 ~~~
 
-不要为了修改映射而直接编辑 myvariables.cfg。Klipper 运行时可能重新写入该文件；优先使用 SET_TOOL_SPOOL_ID，确实需要修复文件时按 [恢复与状态修复](https://github.com/null01024/klipper-toolchange-stats/wiki/Recovery-and-State-Repair) 操作。
+<details>
+<summary>前端窗口无法使用时：从控制台关联</summary>
+
+记录 Spoolman 中的数字 ID，再逐个设置：
+
+~~~gcode
+SET_TOOL_SPOOL_ID TOOL=0 SPOOL_ID=<T0对应的料盘ID>
+SET_TOOL_SPOOL_ID TOOL=1 SPOOL_ID=<T1对应的料盘ID>
+~~~
+
+</details>
+
+不要为了修改映射而直接编辑 `myvariables.cfg`。Klipper 运行时可能重新写入该文件；确实需要修复文件时按[恢复与状态修复](https://github.com/null01024/klipper-toolchange-stats/wiki/Recovery-and-State-Repair)操作。
 
 ## 换头时发生什么
 
@@ -87,7 +104,7 @@ SET_TOOL_SPOOL_ID TOOL=1 SPOOL_ID=0
 
 ~~~mermaid
 flowchart LR
-    A[SET_TOOL_SPOOL_ID] --> B[Klipper multitool]
+    A[Mainsail 选择料盘<br/>或 SET_TOOL_SPOOL_ID] --> B[Klipper multitool]
     B --> C[save_variables]
     B -->|spoolman_set_active_spool| D[Moonraker]
     D --> E[Spoolman 服务]
@@ -99,24 +116,18 @@ Spoolman 只负责料盘资料和活跃料盘；工具切换的运动、挤出�
 
 ## 验证清单
 
-1. 在 Spoolman 网页确认料盘 ID 存在，且料盘关联了 filament 资料。
-2. 设置一个工具的 ID：
-
-   ~~~gcode
-   SET_TOOL_SPOOL_ID TOOL=0 SPOOL_ID=<有效ID>
-   QUERY_TOOL_STATUS
-   ~~~
-
-3. 在输出中确认 T0 Spoolman ID 为预期值。
-4. 在不执行机械运动的前提下，先重启 Klipper，再执行 QUERY_TOOL_STATUS，确认该 ID 仍存在。
-5. 在已完成归零、夹紧和低速检查的前提下切换一次工具，查看 Moonraker/Spoolman 的活跃料盘是否变化。
-6. 若还要给 OrcaSlicer 提供颜色和温度，执行 SYNC_ORCA_LANE_DATA，并按 [OrcaSlicer lane_data](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Lane-Data) 检查数据库接口。
+1. 在 Spoolman 网页确认已有料盘，并且料盘关联了 filament 资料。
+2. 点击 T0 上方的料盘图形，从窗口中选择一个料盘。
+3. 确认 T0 的颜色、余量和悬停信息与所选料盘一致。
+4. 重启 Klipper 并刷新页面，确认关联仍然存在。
+5. 在已经归零、夹紧和低速验证的前提下，用工具按钮切换一次工具，查看 Spoolman 的活跃料盘是否变化。
+6. 若还要给 OrcaSlicer 提供颜色和温度，再按 [OrcaSlicer lane_data](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Lane-Data)完成同步；这不是 Mainsail 料盘选择窗口的功能。
 
 ## 排错
 
 ### QUERY_TOOL_STATUS 的 ID 是 0
 
-0 代表未关联。重新执行 SET_TOOL_SPOOL_ID，并确认 TOOL 在 0 到 tool_count-1 范围内、SPOOL_ID 是数字。
+0 代表未关联。先在前端重新选择料盘；窗口不可用时再执行 `SET_TOOL_SPOOL_ID`，并确认 `TOOL` 在 0 到 `tool_count-1` 范围内、`SPOOL_ID` 是数字。
 
 ### 切换工具但 Spoolman 活跃料盘不变
 
@@ -139,4 +150,4 @@ Spoolman 只负责料盘资料和活跃料盘；工具切换的运动、挤出�
 - Spoolman 的料盘 ID 不是工具编号，T0 不等于 Spoolman ID 0。
 - 不要把 Spoolman 服务地址写进 printer.cfg；它属于 Moonraker 配置。
 - 多台打印机可以使用同一个 Spoolman 服务，但每台机器的工具到料盘映射仍分别保存在各自的 myvariables.cfg。
-- 更换料盘后应更新 SET_TOOL_SPOOL_ID，再开始下一次打印。
+- 更换料盘后应在前端重新选择对应料盘，再开始下一次打印。

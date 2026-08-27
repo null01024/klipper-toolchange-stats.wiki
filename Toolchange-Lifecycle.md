@@ -2,11 +2,15 @@
 
 本页解释 `T0`、`T1`、`CHANGE_TOOL T=n` 和 `UNTOOL` 进入插件后的实际执行顺序。它是排查“机械动作看起来完成，但状态、挤出或偏移不对”的基础。
 
+![工具头切换前端动画](https://raw.githubusercontent.com/wiki/null01024/klipper-toolchange-stats/images/home-toolchange.gif)
+
+> 换头进行时，Mainsail 会显示目标工具、释放、抓取和等温阶段。动画是过程提示，不代替机械状态和夹具检查。
+
 插件的主入口在 `klipper/extras/multitool.py` 的 `_do_change_tool()`。工具编号从 `0` 开始：`T0` 对应 `[extruder]`，`T1` 对应 `[extruder1]`，依此类推。`current_tool=-1` 表示当前没有热端。
 
 ## 触发方式
 
-以下命令最终都会进入同一条主流程：
+在 Mainsail 中点击非当前工具编号会发送对应的 `Tn`；再次点击当前绿色工具会发送 `UNTOOL`。以下命令和这两个界面操作最终都会进入同一条主流程：
 
 ```gcode
 T0
@@ -83,7 +87,7 @@ sequenceDiagram
 因此不能只凭错误阶段猜测物理状态。此时不要立即重复 `Tn`，先：
 
 1. 急停或暂停运动，确认工具没有卡在路径中。
-2. 查看 [Mainsail 前端](https://github.com/null01024/klipper-toolchange-stats/wiki/Mainsail-Frontend) 的控制台日志和 `QUERY_TOOL_STATUS`。
+2. 比较 Mainsail 中的绿色工具编号与机器实际挂载工具；两者不一致时再查看控制台日志和 `QUERY_TOOL_STATUS`。
 3. 现场确认夹紧状态、实际挂载工具和停靠坞状态。
 4. 按 [状态与持久化](https://github.com/null01024/klipper-toolchange-stats/wiki/State-and-Persistence) 的修复步骤对齐物理状态和记录状态。
 
@@ -99,7 +103,12 @@ sequenceDiagram
 
 ## 验证清单
 
-完成配置后，按下面顺序验证：
+完成配置后，在 Mainsail 中逐步完成：XYZ 归零、点击工具 `0`、等待动作完成、点击工具 `1`、再次等待、点击当前绿色的工具 `1` 卸下。每一步都观察换头阶段动画，并确认最终绿色编号依次为 T0、T1、无工具。
+
+<details>
+<summary>需要验证 G-code 入口时</summary>
+
+按下面顺序逐条发送，不要一次粘贴：
 
 ```gcode
 QUERY_TOOL_STATUS
@@ -114,6 +123,8 @@ UNTOOL
 M400
 QUERY_TOOL_STATUS
 ```
+
+</details>
 
 预期结果：每次机械动作都完成并停在安全位置；`current_tool` 依次为 `T0`、`T1`、无热端；重启后持久化值与实际状态一致；换头前后的加速度和 G-code 模式恢复；没有“当前正在换头中，禁止重入”的报错。
 

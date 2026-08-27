@@ -4,6 +4,10 @@
 
 它没有手动 G-code 命令；所有计时由 `[multitool]` 主流程驱动。成功换头才会提交统计，钩子报错、夹紧检查失败或等温失败的换头不会污染次数和平均耗时。
 
+![Mainsail 中的换头统计和工具偏移](https://raw.githubusercontent.com/wiki/null01024/klipper-toolchange-stats/images/home-stats-offsets.png)
+
+> 图片使用演示数据。统计区域可直接查看本次打印平均耗时、次数、累计耗时和 release、pickup、heat_wait 阶段占比。
+
 ## 配置与依赖
 
 ```ini
@@ -85,9 +89,13 @@ tc_total_daily
 
 其中 `tc_total_daily` 保存最近 7 天的日期和换头次数。每次成功提交增加当天计数，并清理窗口外的日期；它只统计次数，不保存每天的耗时分解。修改前缀后，旧键不会自动迁移或删除，新的前缀从零开始。
 
-## 查询方式与状态结构
+## 在 Mainsail 中查看
 
-模块不注册 `QUERY_TOOLCHANGE_STATS` 等手动查询命令。查看方式是：
+“换头系统”面板中的统计区域是日常查看入口：换头进行时会显示当前阶段和已用时间；完成后，本次打印和历史累计卡片会自动更新。统计区域可以折叠，但不会提供手工计时按钮。
+
+当前前端**不显示最近 7 天的 `tc_daily` 明细**。需要核对每日数据、持久化写入或失败换头时，再使用控制台报告、状态 API 或 `myvariables.cfg`。模块也不注册 `QUERY_TOOLCHANGE_STATS` 等独立查询命令。
+
+高级查看方式：
 
 - 观察换头成功时的控制台报告和打印结束时的自动报告。
 - 通过 [Mainsail](https://github.com/null01024/klipper-toolchange-stats/wiki/Mainsail-Frontend) 状态页面或 Klipper 状态 API 读取 `multitool_stats`。
@@ -124,8 +132,8 @@ multitool_stats:
 
 1. 备份 `myvariables.cfg`，确认 `[save_variables]` 与 `[multitool_stats]` 都已加载。
 2. 重启 Klipper，若已有历史数据，等待 `boot_banner_delay_s`，确认出现历史摘要。
-3. 在安全高度执行一次已验证的 `T0 -> T1`，等待成功报告，确认次数增加且包含 release、pickup、heat_wait。
-4. 执行 `QUERY_TOOL_STATUS` 或状态 API，确认工具状态和统计对象同时正常；统计查询本身没有独立 G-code 命令。
+3. 在安全高度用工具按钮完成一次已经验证过的 T0 到 T1 切换，观察阶段动画，完成后确认次数和耗时增加。
+4. 展开统计区域，确认 release、pickup、heat_wait 都有合理结果；需要核对原始对象时再使用状态 API。
 5. 人为制造一个可控的钩子失败或温度等待失败时，确认这次不增加 count，并在修复后重新从安全换头测试。
 6. 开始一份短打印，完成一次换头后结束打印，确认自动报告分别列出本次和历史累计。
 7. 暂停后恢复，确认本次计数没有清零；开始下一份打印后，确认本次段重新开始。

@@ -4,6 +4,21 @@
 
 未声明这个 section 时，主插件不会阻止换头，等同于没有启用耗材检查。声明后，通道数直接取 `[multitool]` 的 `tool_count`，不存在单独的 `channel_count`。
 
+## 在 Mainsail 中怎么看
+
+![耗材、续打组和夹具状态示例](https://raw.githubusercontent.com/wiki/null01024/klipper-toolchange-stats/images/filament-clamp-status.png)
+
+> 图片使用匿名演示数据。真实颜色、余量、工具数量和状态以你的配置与传感器为准。
+
+“换头系统”面板会把每个耗材通道画在对应工具上方：
+
+- 显示百分比或 `--`：传感器报告已装载；百分比来自 Spoolman 余量，不是传感器测量值，未绑定料盘时通常显示 `--`。
+- 显示 `空`：传感器明确报告已卸载。
+- 显示 `?`：启动后尚未得到明确状态。
+- 工具下方同色圆点和“断料续打组”区域表示组别及接替顺序；前端只列出至少包含两个成员的组。
+
+首次验证时，逐个插入和拔出耗材，直接观察对应工具是否在“百分比/`空`”之间变化。**只有已经配置 `[multitool_filament]` 并完成实际插拔测试时，界面状态才可作为传感器结果；未配置本模块时，前端默认按有料绘制。**
+
 ## 依赖与电平约定
 
 需要：
@@ -57,7 +72,7 @@ runout_continue_poll_s: 0.3
 
 换头前的 `assert_loaded` 规则是：明确“已卸载”会阻止切换；“未知”只警告并放行；未启用本模块时不阻止。请求的工具无料且属于续打组时，主流程会尝试按组顺序选择有料替代工具；整个组明确无料则报错。具体断料时序见 [断料续打](https://github.com/null01024/klipper-toolchange-stats/wiki/Runout-Continuation)。
 
-## 查询命令与 API 状态
+## 高级查询与 API 状态
 
 查询所有通道和续打设置：
 
@@ -84,11 +99,13 @@ runout:
 
 ## 验证步骤
 
-1. 重启 Klipper，等待 `boot_grace_s` 结束，执行 `QUERY_FILAMENT_STATUS`。
-2. 对每个通道插入和拔出耗材，确认控制台的 `M118` 提示和查询结果都随实际变化。
-3. 如果使用续打组，分别准备一个“有料”成员和一个“无料”成员，确认换头到无料成员时会按组规则替换或报错。
-4. 断料测试前先在空闲、低速和安全高度做单次 `Tn` 切换；续打动作必须准备好标准 `PAUSE`、`CHANGE_TOOL`、`RESUME` 宏。
-5. 若设置了 `runout_continue_length`，观察 `multitool_filament.runout.remaining_mm` 是否随净挤出减少，而不是随回抽/来回 E 运动简单累加。
+1. 重启 Klipper，等待 `boot_grace_s` 结束并打开“换头系统”面板。
+2. 对每个通道逐一插入和拔出耗材，确认对应料盘在百分比或 `--` 与 `空` 之间变化，且变化只发生在正确的工具上。
+3. 如果使用续打组，确认工具下方圆点与组卡片的成员及顺序符合配置。
+4. 分别准备一个“有料”成员和一个“无料”成员，在空闲、低速和安全高度用工具按钮做单次换头，确认无料工具会按组规则替换或报错。
+5. 断料续打必须先准备好标准 `PAUSE`、`CHANGE_TOOL`、`RESUME` 宏，再按[断料续打](https://github.com/null01024/klipper-toolchange-stats/wiki/Runout-Continuation)进行短打印测试。
+
+如果界面不变化或结果与实物不一致，再使用 `QUERY_FILAMENT_STATUS` 和控制台 `M118` 提示检查原始状态。若设置了 `runout_continue_length`，还可通过状态 API 确认 `remaining_mm` 按净挤出减少。
 
 ### 预期结果
 

@@ -7,6 +7,7 @@
 ## 从这里开始
 
 - **第一次安装**：[Quick Start：从零到第一次安全换头](https://github.com/null01024/klipper-toolchange-stats/wiki/Quick-Start)
+- **使用 OrcaSlicer 打印**：[OrcaSlicer 2.4.2 配置](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)
 - **完整安装说明**：[安装](https://github.com/null01024/klipper-toolchange-stats/wiki/Installation)
 - **已有插件，只查参数**：[配置参考](https://github.com/null01024/klipper-toolchange-stats/wiki/Configuration-Reference)
 - **遇到启动错误**：[启动故障排查](https://github.com/null01024/klipper-toolchange-stats/wiki/Troubleshooting-Startup)
@@ -24,7 +25,7 @@
 4. 实现自定义换头钩子，或配置 CxChanger 示例方案。
 5. 低速验证第一次抓取、切换和卸载。
 6. 校准并应用 XYZ 工具偏移。
-7. 配置切片器并完成第一个双工具测试打印。
+7. 配置 OrcaSlicer 或其他切片器，并完成第一个双工具测试打印。
 8. 按需启用夹紧检测、耗材检测、断料续打、统计、Spoolman 和 OrcaSlicer 联动。
 9. 掌握状态修复、更新、备份、卸载和故障定位方法。
 
@@ -65,7 +66,9 @@ flowchart TD
 
 ### 第二阶段：校准并开始打印
 
-[工具偏移](https://github.com/null01024/klipper-toolchange-stats/wiki/Tool-Offsets) -> [外部校准方案](https://github.com/null01024/klipper-toolchange-stats/wiki/External-Calibration-Options) 或 [Touch Z](https://github.com/null01024/klipper-toolchange-stats/wiki/Touch-Z) -> [切片器配置](https://github.com/null01024/klipper-toolchange-stats/wiki/Slicer-Configuration) -> [PRINT_START / PRINT_END](https://github.com/null01024/klipper-toolchange-stats/wiki/Print-Start-and-Print-End)
+[工具偏移](https://github.com/null01024/klipper-toolchange-stats/wiki/Tool-Offsets) -> [外部校准方案](https://github.com/null01024/klipper-toolchange-stats/wiki/External-Calibration-Options) 或 [Touch Z](https://github.com/null01024/klipper-toolchange-stats/wiki/Touch-Z) -> [PRINT_START / PRINT_END](https://github.com/null01024/klipper-toolchange-stats/wiki/Print-Start-and-Print-End) -> [OrcaSlicer 2.4.2 配置](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)
+
+使用其他切片器时，最后一步改为[通用切片器配置](https://github.com/null01024/klipper-toolchange-stats/wiki/Slicer-Configuration)。
 
 ### 第三阶段：逐个增加安全和自动化功能
 

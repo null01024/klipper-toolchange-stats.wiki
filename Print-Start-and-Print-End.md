@@ -4,6 +4,7 @@ klipper-toolchange-stats 只负责工具切换和相关状态，不会猜测你�
 
 相关页面：
 
+- [OrcaSlicer 2.4.2 配置](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)
 - [切片器配置](https://github.com/null01024/klipper-toolchange-stats/wiki/Slicer-Configuration)
 - [工具切换生命周期](https://github.com/null01024/klipper-toolchange-stats/wiki/Toolchange-Lifecycle)
 - [耗材检测](https://github.com/null01024/klipper-toolchange-stats/wiki/Filament-Detection)
@@ -58,6 +59,14 @@ KTC_PRINT_START BED_TEMP=60 EXTRUDER_TEMP=210 INITIAL_TOOL=0 TOOLS=0,1
 ~~~
 
 先用固定数值验证宏，再换成切片器当前版本的占位符。不同切片器和不同打印机配置的占位符写法不能互相直接复制。
+
+OrcaSlicer 2.4.2 的 `打印机起始G-code` 可以直接使用：
+
+~~~gcode
+KTC_PRINT_START BED_TEMP={bed_temperature_initial_layer_single} EXTRUDER_TEMP={first_layer_temperature[initial_tool]} INITIAL_TOOL={initial_tool}
+~~~
+
+需要让 `[multitool_filament]` 检查本次使用工具时，使用 [OrcaSlicer 2.4.2 配置](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)中的 `TOOLS` 模板。该版本在常规路径下会在开始宏之后再输出一次初始 `Tn`；目标已经相同时插件不会重复执行机械释放和抓取，这是预期行为。特殊画线路径可能省略该行，最终以导出的 G-code 为准。
 
 ## 在开始宏中加入你的机器流程
 
@@ -167,7 +176,7 @@ QUERY_TOOL_STATUS
 
 ### 首次多工具打印
 
-使用小模型、低速度和少量工具变更。检查生成的 G-code 只有一次开始宏、每个工具变更只有一个 Tn/CHANGE_TOOL、结束时只执行一次卸载。
+使用小模型、低速度和少量工具变更。检查生成的 G-code 只有一次开始宏、每个中途工具变更只有一个 Tn/CHANGE_TOOL、结束时只执行一次卸载。OrcaSlicer 在开始宏后可能输出的同号初始 `Tn` 按上一节说明判断，不把它误认为中途重复换头。
 
 ## 排错
 

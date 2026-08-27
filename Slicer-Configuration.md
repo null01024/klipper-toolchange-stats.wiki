@@ -2,9 +2,12 @@
 
 本页定义切片器和 klipper-toolchange-stats 之间的通用接口。不同切片器的占位符语法不同，因此示例把“宏参数名”和“切片器变量”分开说明，不假定某一台机器已经存在名为 PRINT_START 或 PRINT_END 的私有宏。
 
+> **OrcaSlicer 用户**：请直接使用 [OrcaSlicer 2.4.2 配置](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)。OrcaSlicer 2.4.2 的 `耗材丝更换G-code` 应留空，由它自动生成原生 `Tn`；不要把本页面向其他切片器的自定义换工具模板填进去。
+
 相关页面：
 
 - [QuickStart](https://github.com/null01024/klipper-toolchange-stats/wiki/Quick-Start)
+- [OrcaSlicer 2.4.2 配置](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)
 - [工具编号与挤出机映射](https://github.com/null01024/klipper-toolchange-stats/wiki/Tool-Numbering-and-Extruders)
 - [打印开始与结束](https://github.com/null01024/klipper-toolchange-stats/wiki/Print-Start-and-Print-End)
 - [G-code 命令参考](https://github.com/null01024/klipper-toolchange-stats/wiki/G-Code-Reference)
@@ -46,7 +49,7 @@ UNTOOL
 切片器工具 2 -> T2 -> [extruder2]
 ~~~
 
-切片器中的喷嘴直径、耗材直径和温度限制应与真实工具一致。**XYZ 工具偏移只能由一处负责**：启用了 `[multitool_offsets]` 时，切片器中的工具 XYZ 偏移应设为 `0`，由 Klipper 在换头后应用 `tN_offset_*`；否则切片器和 Klipper 会重复补偿。只有明确不使用该模块、并决定让切片器负责坐标修正时，才在切片器中设置工具偏移。切片器里的“工具颜色”只影响预览；实际 Spoolman 料盘和 lane_data 映射按 [Spoolman 集成](https://github.com/null01024/klipper-toolchange-stats/wiki/Spoolman) 设置。
+切片器中的喷嘴直径、耗材直径和温度限制应与真实工具一致。**XYZ 工具偏移只能由一处负责**：启用了 `[multitool_offsets]` 时，切片器能设置的工具偏移应设为 `0`，由 Klipper 在换头后应用 `tN_offset_*`；否则切片器和 Klipper 会重复补偿。OrcaSlicer 2.4.2 的逐挤出机项目只提供 X/Y 偏移，逐工具 Z 仍应由 Klipper 负责。只有明确不使用该模块、并决定让切片器负责坐标修正时，才在切片器中设置工具偏移。切片器里的“工具颜色”只影响预览；实际 Spoolman 料盘和 lane_data 映射按 [Spoolman 集成](https://github.com/null01024/klipper-toolchange-stats/wiki/Spoolman) 设置。
 
 ## 通用开始 G-code
 
@@ -98,6 +101,8 @@ KTC_PRINT_START BED_TEMP=60 EXTRUDER_TEMP=210 INITIAL_TOOL=0
 这个示例假定打印前已经可以安全 G28，且 T0..Tn 的机械钩子已验证。不要把它当作所有运动学、探针或床网配置的完整模板。
 
 ## 换工具 G-code
+
+下面的模板只用于不会自动输出原生 `Tn`、确实要求自定义换工具脚本的切片器。OrcaSlicer 2.4.2 不使用本节模板。
 
 优先让切片器在工具变更处输出：
 

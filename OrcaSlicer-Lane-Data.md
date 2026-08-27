@@ -4,6 +4,7 @@
 
 相关页面：
 
+- [OrcaSlicer 2.4.2 配置](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)
 - [Spoolman](https://github.com/null01024/klipper-toolchange-stats/wiki/Spoolman)
 - [Mainsail 前端](https://github.com/null01024/klipper-toolchange-stats/wiki/Mainsail-Frontend)
 - [G-code 命令参考](https://github.com/null01024/klipper-toolchange-stats/wiki/G-Code-Reference)
@@ -72,13 +73,21 @@ SET_TOOL_SPOOL_ID 会把 ID 写入 save_variables；SYNC_ORCA_LANE_DATA 会强�
 
 ## 让 OrcaSlicer 读取数据
 
-在 OrcaSlicer 的打印机/Moonraker 连接设置中，使用运行 Moonraker 的主机地址和端口。lane_data 的读取接口是：
+OrcaSlicer 2.4.2 中，打开 `物理打印机` 编辑窗口，设置：
+
+| 中文项目 | 设置 |
+| --- | --- |
+| `主机类型` | `Moonraker (Klipper)` |
+| `主机名，IP或者URL` | 运行 Moonraker 的基础地址，例如 `http://<moonraker-host>:7125` |
+| `API秘钥/密码` | 仅在 Moonraker 授权或反向代理要求时填写 |
+
+使用 `测试` 确认连接后保存。lane_data 的读取接口是：
 
 ~~~text
 http://<moonraker-host>:7125/server/database/item?namespace=lane_data
 ~~~
 
-OrcaSlicer 不同版本和打印机配置的连接界面可能不同；只在 OrcaSlicer 支持 lane_data/AFC/AMS 类通道数据的配置位置启用该数据源，不要把该 URL 填到 Spoolman 服务地址栏。
+不要把该 API URL 填入 `主机名，IP或者URL` 或 Spoolman 地址栏；物理打印机中填写的是 Moonraker 基础地址，OrcaSlicer 自己请求数据库接口。反向代理或非默认端口以实际可访问的基础地址为准。
 
 不需要为每个 lane 再创建一套 Klipper 宏。lane0 对应 T0，lane1 对应 T1，依此类推；实际工具数量来自 [multitool] 的 tool_count。切片器发出的工具选择仍是 T0、T1 等 G-code，详见 [切片器配置](https://github.com/null01024/klipper-toolchange-stats/wiki/Slicer-Configuration)。
 
@@ -121,13 +130,19 @@ lane_data 组件从 Spoolman 返回的 spool.filament 对象读取以下候选�
 
 spool_id 只由 Klipper 中的 SET_TOOL_SPOOL_ID 映射提供。scan_time 当前为空，不应把它当成传感器扫描时间。
 
+## OrcaSlicer 2.4.2 的匹配边界
+
+OrcaSlicer 2.4.2 从 lane 项目读取 `lane`、`material`、`color`、`bed_temp` 和 `nozzle_temp`。它不会用 `spool_id` 精确查找并自动选中同 ID 的自定义 OrcaSlicer 耗材预设，而是按 `material` 识别通用材料类型。只有 `material` 非空时，OrcaSlicer 才把该通道视为有耗材；仅有 `spool_id` 不足以完成 OrcaSlicer 侧识别。
+
+因此 Spoolman 中的材料建议使用 `PLA`、`PETG`、`ABS` 等常见名称。lane_data 的颜色和温度可以帮助显示和初始化，但发送打印前仍要人工确认每个挤出机选择的耗材预设与真实料盘一致。`spool_id` 仍用于插件和 Spoolman 的通道关联，只是不能当作 OrcaSlicer 预设 ID。
+
 ## 验证清单
 
 1. QUERY_TOOL_STATUS 确认 tool_count 和每个 Tn 的 Spoolman ID。
 2. QUERY_FILAMENT_STATUS（启用耗材模块时）确认 loaded 状态。
 3. 执行 SET_TOOL_SPOOL_ID 和 SYNC_ORCA_LANE_DATA。
 4. 用 API 检查 lane0 到 laneN-1。
-5. 在 OrcaSlicer 中重新连接 Moonraker 或刷新耗材/通道列表。
+5. 在 OrcaSlicer 中使用 `刷新`，必要时重新连接物理打印机。
 6. 修改 Spoolman 的颜色或温度后再次同步，确认 lane_data 更新。
 7. 只在 API 数据正确后排查 OrcaSlicer UI；不要用 UI 空白反推 Klipper 换头失败。
 
@@ -143,11 +158,15 @@ Klipper 的 webhooks 对象不可用，通常是 Moonraker/Klipper 连接尚未�
 
 ### API 有 lane，但 OrcaSlicer 看不到
 
-先用浏览器或 curl 确认 OrcaSlicer 所在网络能访问同一个 Moonraker 主机和端口。再检查 Orca 使用的是该打印机连接，而不是另一台设备；最后检查 Orca 的 lane/AFC 功能是否被对应机型配置启用。
+先用浏览器或 curl 确认 OrcaSlicer 所在网络能访问同一个 Moonraker 主机和端口。再检查当前物理打印机的 `主机类型` 是 `Moonraker (Klipper)`，地址指向同一台设备，而不是另一个打印机预设；然后使用 `刷新` 或重新连接。
+
+### lane 有 spool_id，但没有自动匹配自定义耗材预设
+
+这是 OrcaSlicer 2.4.2 的已知能力边界，不是 lane_data 写入失败。检查 `material` 是否为 OrcaSlicer 能识别的通用材料类型，并在发送打印前手动核对耗材预设；不要把 `spool_id` 改造成 OrcaSlicer 的预设名称。
 
 ### lane 有 spool_id，但没有颜色或温度
 
-这是 Spoolman 元数据未取到或字段为空的表现。确认 [spoolman] server 可访问、料盘 ID 存在且料盘关联了 filament；再执行同步。Spoolman 不可用时，组件仍会保留 spool_id，但耗材元数据为空。
+这是 Spoolman 元数据未取到或字段为空的表现。确认 [spoolman] server 可访问、料盘 ID 存在且料盘关联了 filament；再执行同步。Spoolman 不可用时，组件仍会保留 spool_id，但耗材元数据为空。特别检查 `material`：它为空时 OrcaSlicer 会把该通道视为空槽；它非空而只有颜色或温度缺失时，通道仍可识别，但显示信息不完整。
 
 ### lane 数量比预期少
 

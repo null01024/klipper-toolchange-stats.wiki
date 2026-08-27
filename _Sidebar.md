@@ -8,6 +8,10 @@
 - [安装文件与目录](https://github.com/null01024/klipper-toolchange-stats/wiki/Installed-Files-and-Directory-Layout)
 - [最小配置](https://github.com/null01024/klipper-toolchange-stats/wiki/Minimal-Configuration)
 
+## 社区交流
+
+- [加入 QQ 交流群](https://github.com/null01024/klipper-toolchange-stats/wiki/QQ-Group)
+
 ## 核心换头
 
 - [工具编号与挤出机](https://github.com/null01024/klipper-toolchange-stats/wiki/Tool-Numbering-and-Extruders)

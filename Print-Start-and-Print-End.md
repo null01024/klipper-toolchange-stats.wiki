@@ -1,6 +1,6 @@
 # 打印开始与打印结束
 
-klipper-toolchange-stats 只负责工具切换和相关状态，不会猜测你的归零、调平、擦嘴、腔温或取件动作。PRINT_START/PRINT_END 是用户和 OrcaSlicer 之间的约定名称；如果已有同名宏，可以保留并按本页检查参数，也可以使用本页的 KTC_PRINT_START/KTC_PRINT_END 示例。
+klipper-toolchange-stats 只负责工具切换和相关状态，不会猜测你的归零、调平、擦嘴、腔温或取件动作。PRINT_START/PRINT_END 是用户和 OrcaSlicer 之间的约定名称；如果已有同名宏，可以保留并按本页检查参数，否则可以使用本页的 PRINT_START/PRINT_END 示例。
 
 相关页面：
 
@@ -29,7 +29,7 @@ klipper-toolchange-stats 只负责工具切换和相关状态，不会猜测你�
 下面的版本适用于需要一个通用起点的机器。启用了 [multitool_filament] 时，它会先做打印前耗材检查；未启用该模块时请删除 CHECK_PRINT_FILAMENT 分支，或不要向宏传入 TOOLS。随后它执行热床加热、归零、选择初始工具和喷嘴等温，不包含床网、擦嘴、腔温或排料动作。
 
 ~~~ini
-[gcode_macro KTC_PRINT_START]
+[gcode_macro PRINT_START]
 gcode:
     {% set bed = params.BED_TEMP|default(60)|float %}
     {% set hotend = params.EXTRUDER_TEMP|default(200)|float %}
@@ -54,7 +54,7 @@ gcode:
 在 Mainsail 控制台用于确认宏接口的固定值调用：
 
 ~~~gcode
-KTC_PRINT_START BED_TEMP=60 EXTRUDER_TEMP=210 INITIAL_TOOL=0
+PRINT_START BED_TEMP=60 EXTRUDER_TEMP=210 INITIAL_TOOL=0
 ~~~
 
 启用了 `[multitool_filament]` 时，可在固定值测试中追加 `TOOLS=0,1`。先确认宏，再把 OrcaSlicer 的 `打印机起始G-code` 改为下面的 2.4.2 占位符模板。
@@ -62,7 +62,7 @@ KTC_PRINT_START BED_TEMP=60 EXTRUDER_TEMP=210 INITIAL_TOOL=0
 OrcaSlicer 2.4.2 的 `打印机起始G-code` 可以直接使用：
 
 ~~~gcode
-KTC_PRINT_START BED_TEMP={bed_temperature_initial_layer_single} EXTRUDER_TEMP={first_layer_temperature[initial_tool]} INITIAL_TOOL={initial_tool}
+PRINT_START BED_TEMP={bed_temperature_initial_layer_single} EXTRUDER_TEMP={first_layer_temperature[initial_tool]} INITIAL_TOOL={initial_tool}
 ~~~
 
 需要让 `[multitool_filament]` 检查本次使用工具时，使用 [OrcaSlicer 2.4.2 配置](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)中的 `TOOLS` 模板。该版本在常规路径下会在开始宏之后再输出一次初始 `Tn`；目标已经相同时插件不会重复执行机械释放和抓取，这是预期行为。特殊画线路径可能省略该行，最终以导出的 G-code 为准。
@@ -90,24 +90,16 @@ MULTITOOL_SET_TEMPERATURE TOOL=1 S=205
 
 只有真的需要等待时才调用对应的 MULTITOOL_WAIT_TEMPERATURE；未使用的工具可以只设待机温度。
 
-## 保留现有 PRINT_START 名称
+## 已有 PRINT_START 时
 
-如果现有打印机配置已经使用 PRINT_START，可以把 KTC 示例改名为 PRINT_START，或使用一个薄包装：
-
-~~~ini
-[gcode_macro PRINT_START]
-gcode:
-    KTC_PRINT_START BED_TEMP={params.BED_TEMP|default(60)} EXTRUDER_TEMP={params.EXTRUDER_TEMP|default(200)} INITIAL_TOOL={params.INITIAL_TOOL|default(0)}{% if params.TOOLS is defined %} TOOLS={params.TOOLS}{% endif %}
-~~~
-
-包装宏中的参数名、默认值和是否传 TOOLS 必须与 OrcaSlicer 的 `打印机起始G-code` 一致。不要同时定义两个同名的 PRINT_START。
+如果打印机配置已经定义了 PRINT_START，不要再新增第二个同名 `[gcode_macro PRINT_START]`。把本页需要的参数读取、可选 `CHECK_PRINT_FILAMENT`、初始 `T{initial_tool}` 和温度处理合并进现有宏，并让参数名与 OrcaSlicer 的 `打印机起始G-code` 一致。
 
 ## 最小可用结束宏
 
 结束流程至少要等待运动队列、关闭加热并卸下当前工具：
 
 ~~~ini
-[gcode_macro KTC_PRINT_END]
+[gcode_macro PRINT_END]
 gcode:
     M400
     TURN_OFF_HEATERS
@@ -117,12 +109,12 @@ gcode:
 OrcaSlicer 的 `打印机结束G-code`：
 
 ~~~gcode
-KTC_PRINT_END
+PRINT_END
 ~~~
 
 只有在工具释放路径和停靠坞经过验证后，才把 UNTOOL 自动放进结束流程。你的机器若需要末端回抽、抬升、移动到取件位置或清除床网，应将这些步骤按实际坐标加入结束宏；不要直接复制其他机器的坐标。
 
-如果现有 PRINT_END 已经调用了 UNTOOL，OrcaSlicer 只调用 PRINT_END，不要再调用 KTC_PRINT_END 或额外的 UNTOOL。状态正确时第二次 `UNTOOL` 会因目标同为“无工具”而早退，但重复命令没有价值，也可能掩盖第一次卸载后的状态错位。
+如果现有 PRINT_END 已经调用了 UNTOOL，OrcaSlicer 只调用 PRINT_END，不要再定义第二个结束宏或添加额外的 UNTOOL。状态正确时第二次 `UNTOOL` 会因目标同为“无工具”而早退，但重复命令没有价值，也可能掩盖第一次卸载后的状态错位。
 
 ## 与断料续打的关系
 
@@ -171,7 +163,7 @@ QUERY_TOOL_STATUS
 
 ### 开始宏验证
 
-用固定温度值运行一次 KTC_PRINT_START，站在急停旁观察热床、归零、抓取和等温顺序。需要中止时先停止运动并确认工具夹紧状态，不要马上重新发送整段宏。
+用固定温度值运行一次 PRINT_START，站在急停旁观察热床、归零、抓取和等温顺序。需要中止时先停止运动并确认工具夹紧状态，不要马上重新发送整段宏。
 
 ### 首次多工具打印
 

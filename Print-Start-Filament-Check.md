@@ -37,7 +37,7 @@ CHECK_PRINT_FILAMENT TOOLS=0,1,2
 让 OrcaSlicer 把本次 G-code 使用的工具列表传给 `PRINT_START`，并在任何可能移动或加热的动作前调用检查：
 
 ```ini
-[gcode_macro KTC_PRINT_START]
+[gcode_macro PRINT_START]
 gcode:
     {% set tools = params.TOOLS|default("")|string %}
     {% set initial_tool = params.INITIAL_TOOL|default(0)|int %}
@@ -53,7 +53,7 @@ gcode:
 双工具 OrcaSlicer 2.4.2 的 `打印机起始G-code` 示例：
 
 ```gcode
-KTC_PRINT_START BED_TEMP={bed_temperature_initial_layer_single} EXTRUDER_TEMP={first_layer_temperature[initial_tool]} INITIAL_TOOL={initial_tool} TOOLS={if is_extruder_used[0]}0,{endif}{if is_extruder_used[1]}1,{endif}
+PRINT_START BED_TEMP={bed_temperature_initial_layer_single} EXTRUDER_TEMP={first_layer_temperature[initial_tool]} INITIAL_TOOL={initial_tool} TOOLS={if is_extruder_used[0]}0,{endif}{if is_extruder_used[1]}1,{endif}
 ```
 
 `TOOLS` 由 OrcaSlicer 的 `is_extruder_used` 条件根据实际使用工具生成；三工具及以上按相同格式继续增加索引。不要固定写一组可能包含空料通道的编号。省略或传空值时，上面的宏会明确跳过检查，不会默认检查 T0。`INITIAL_TOOL` 是宏参数，与 `CHECK_PRINT_FILAMENT` 的 `TOOLS` 没有自动关联。完整模板见 [OrcaSlicer 2.4.2 配置](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Configuration)。

@@ -199,9 +199,9 @@ gcode:
 在全部配置中搜索旧宏：
 
 ```bash
-KTC_CONFIG_DIR="${CONFIG_PATH:-$HOME/printer_data/config}"
+PLUGIN_CONFIG_DIR="${CONFIG_PATH:-$HOME/printer_data/config}"
 grep -RniE '^[[:space:]]*\[gcode_macro[[:space:]]+(T[0-9]+|UNTOOL|CHANGE_TOOL|QUERY_TOOL_STATUS|SET_TOOL_SPOOL_ID|SYNC_ORCA_LANE_DATA|MULTITOOL_SET_TEMPERATURE|MULTITOOL_WAIT_TEMPERATURE)\]' \
-  "$KTC_CONFIG_DIR"
+  "$PLUGIN_CONFIG_DIR"
 ```
 
 删除或改名这些旧命令。`multitool.py` 会自己注册它们，重复定义会让 Klipper 在连接阶段报错。然后执行：

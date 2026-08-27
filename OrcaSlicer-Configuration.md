@@ -21,7 +21,7 @@
 3. `T0`、`T1` 直到最后一个 `Tn`，以及 `UNTOOL`，均已在低速、无打印条件下验证；
 4. 每个工具的喷嘴直径、可用温度和挤出机映射已经确定；
 5. 如启用 `[multitool_offsets]`，XYZ 偏移已经按[工具偏移](https://github.com/null01024/klipper-toolchange-stats/wiki/Tool-Offsets)校准；
-6. 已按[打印开始与打印结束](https://github.com/null01024/klipper-toolchange-stats/wiki/Print-Start-and-Print-End)创建 `KTC_PRINT_START` 和 `KTC_PRINT_END`，或已经有参数含义相同的自定义宏。
+6. 已按[打印开始与打印结束](https://github.com/null01024/klipper-toolchange-stats/wiki/Print-Start-and-Print-End)创建 `PRINT_START` 和 `PRINT_END`，或已经有参数含义相同的自定义宏。
 
 先在 Mainsail 控制台确认：
 
@@ -112,15 +112,15 @@ OrcaSlicer 的工具切换回抽与插件的 `extrude_compensation_length` 会�
 未启用 `[multitool_filament]` 时填写：
 
 ~~~gcode
-KTC_PRINT_START BED_TEMP={bed_temperature_initial_layer_single} EXTRUDER_TEMP={first_layer_temperature[initial_tool]} INITIAL_TOOL={initial_tool}
+PRINT_START BED_TEMP={bed_temperature_initial_layer_single} EXTRUDER_TEMP={first_layer_temperature[initial_tool]} INITIAL_TOOL={initial_tool}
 ~~~
 
-如果你的宏不是 `KTC_PRINT_START`，只替换宏名，并让参数名与实际宏一致。不要照抄机器不支持的参数。
+如果你的宏不是 `PRINT_START`，只替换宏名，并让参数名与实际宏一致。不要照抄机器不支持的参数。
 
 启用了 `[multitool_filament]`，并且开始宏实现了 `TOOLS` 参数时，双工具机器可以填写：
 
 ~~~gcode
-KTC_PRINT_START BED_TEMP={bed_temperature_initial_layer_single} EXTRUDER_TEMP={first_layer_temperature[initial_tool]} INITIAL_TOOL={initial_tool} TOOLS={if is_extruder_used[0]}0,{endif}{if is_extruder_used[1]}1,{endif}
+PRINT_START BED_TEMP={bed_temperature_initial_layer_single} EXTRUDER_TEMP={first_layer_temperature[initial_tool]} INITIAL_TOOL={initial_tool} TOOLS={if is_extruder_used[0]}0,{endif}{if is_extruder_used[1]}1,{endif}
 ~~~
 
 三工具及以上时，按相同格式继续增加索引，直到 `tool_count - 1`：
@@ -152,21 +152,21 @@ OrcaSlicer 2.4.2 在模板展开后，只把行首的原生 `T` 加预期数字�
 填写：
 
 ~~~gcode
-KTC_PRINT_END
+PRINT_END
 ~~~
 
 如果现有结束宏已经负责关热、移动到安全位置和 `UNTOOL`，就只调用那个宏。不要在 `打印机结束G-code` 中再添加第二个 `UNTOOL`。
 
 ## 7. 理解开头出现的第二个同号 Tn
 
-本 Wiki 的 `KTC_PRINT_START` 示例会在宏内部执行 `T{initial_tool}`，让后续调平、擦嘴或等温动作使用正确工具。OrcaSlicer 2.4.2 在常规路径下随后还会为初始挤出机生成一个原生 `Tn`。因此切片结果通常类似：
+本 Wiki 的 `PRINT_START` 示例会在宏内部执行 `T{initial_tool}`，让后续调平、擦嘴或等温动作使用正确工具。OrcaSlicer 2.4.2 在常规路径下随后还会为初始挤出机生成一个原生 `Tn`。因此切片结果通常类似：
 
 ~~~gcode
-KTC_PRINT_START BED_TEMP=60 EXTRUDER_TEMP=210 INITIAL_TOOL=0
+PRINT_START BED_TEMP=60 EXTRUDER_TEMP=210 INITIAL_TOOL=0
 T0
 ~~~
 
-这是预期输出。第一个 `T0` 在 Klipper 展开 `KTC_PRINT_START` 时执行；后一个 `T0` 到达插件时，目标已是当前工具，不会再次执行释放和抓取路径，只会重新确认偏移、活动挤出机及关联状态。Type 2 擦拭塔配合单挤出机多材料的特殊画线路径可能跳过后一个初始 `Tn`；本页基线关闭单挤出机多材料，最终仍以导出的 G-code 为准。
+这是预期输出。第一个 `T0` 在 Klipper 展开 `PRINT_START` 时执行；后一个 `T0` 到达插件时，目标已是当前工具，不会再次执行释放和抓取路径，只会重新确认偏移、活动挤出机及关联状态。Type 2 擦拭塔配合单挤出机多材料的特殊画线路径可能跳过后一个初始 `Tn`；本页基线关闭单挤出机多材料，最终仍以导出的 G-code 为准。
 
 不要为消除这两行而把 `T[next_extruder]` 写入 `耗材丝更换G-code`。真正需要排查的是同一次中途换头附近出现两个不同入口，例如 `CHANGE_TOOL T=1` 后紧跟 `T1`。
 
@@ -239,7 +239,7 @@ lane_data 只提供元数据，不会改变生成的 `Tn`，也不会替代耗�
 切片后先导出 G-code，不要直接发送到打印机。用文本编辑器搜索，或在安装了 ripgrep 的电脑上执行：
 
 ~~~bash
-rg -n '^[[:space:]]*(KTC_PRINT_START|KTC_PRINT_END|T[0-9]+)([[:space:]]|$)' first-multitool-test.gcode
+rg -n '^[[:space:]]*(PRINT_START|PRINT_END|T[0-9]+)([[:space:]]|$)' first-multitool-test.gcode
 ~~~
 
 再检查不应出现的额外入口：
@@ -250,11 +250,11 @@ rg -n 'CHANGE_TOOL|ACTIVATE_EXTRUDER|SYNC_EXTRUDER_MOTION|UNTOOL|M600' first-mul
 
 第二条命令在本页基线配置中应没有输出。重点人工确认：
 
-1. 开头只有一次 `KTC_PRINT_START`，三个必需参数都已经变成具体数值；
+1. 开头只有一次 `PRINT_START`，三个必需参数都已经变成具体数值；
 2. 初始工具之后允许出现一次相同编号的原生 `Tn`；
 3. 每个真正的工具变化位置只有一个原生 `Tn`；
 4. 所有工具编号都在 `0` 到 `tool_count - 1` 之间；
-5. 文件结尾只有一次 `KTC_PRINT_END`；
+5. 文件结尾只有一次 `PRINT_END`；
 6. 文件中没有未展开的 `{initial_tool}`、条件表达式或其他占位符；
 7. 预览中的工具顺序、擦拭塔状态和首层工具符合预期。
 
@@ -293,7 +293,7 @@ rg -n 'CHANGE_TOOL|ACTIVATE_EXTRUDER|SYNC_EXTRUDER_MOTION|UNTOOL|M600' first-mul
 
 ### 一次换头执行了两次机械动作
 
-先检查 `耗材丝更换G-code` 是否真的为空，再搜索生成文件中的 `CHANGE_TOOL`、重复 `Tn` 和旧私有宏。开头由 `KTC_PRINT_START` 选择工具后出现同号 `Tn` 是已知且安全的重复确认；中途 `CHANGE_TOOL T=1` 后又出现 `T1` 才是本页要消除的双入口。
+先检查 `耗材丝更换G-code` 是否真的为空，再搜索生成文件中的 `CHANGE_TOOL`、重复 `Tn` 和旧私有宏。开头由 `PRINT_START` 选择工具后出现同号 `Tn` 是已知且安全的重复确认；中途 `CHANGE_TOOL T=1` 后又出现 `T1` 才是本页要消除的双入口。
 
 ### 提示 Unknown command: Tn
 

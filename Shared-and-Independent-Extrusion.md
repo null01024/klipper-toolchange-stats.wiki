@@ -149,7 +149,7 @@ min_extrude_temp: 170
 
 如果使用 TMC 驱动，每个 section 还需要匹配的 [tmc2209 extruder]、[tmc2209 extruder1] 等配置，并填入各自真实 UART、运行电流和采样电阻。不要让两个工具共用同一个驱动 section 名称。
 
-独立工具头模式下，安装器会强制使用每工具一个 dock_fan，并为每个工具生成完整的 extruder section；生成内容中的所有 TODO_* 仍需手动替换。
+独立工具头模式下，安装器会强制使用每工具一个 dock_fan，并为每个工具生成完整的 extruder section。通用板和 LSP CAN_XII 的 dock_fan 引脚仍是 `TODO_DOCK_FAN_Tn_PIN`；ZXZ-CAN_12 会自动使用固定的 `multihotend:FANn`。无论板型如何，生成内容中其余 `TODO_*` 都必须手动替换。
 
 ## 压力提前的边界
 

@@ -42,11 +42,11 @@ CHANGE_TOOL T=-1
 - [multitool] tool_count。
 - [extruder]、[extruder1] 到最后一个工具的 section。
 - [multitool_filament] 的 pin_0 到 pin_n（如果启用耗材检测）。
-- CxChanger 的 variable_tN_dock_x 和 variable_tN_dock_y（如果使用 CxChanger）。
+- CxChanger 的 variable_tN_dock_x 和 variable_tN_dock_y（如果使用 CxChanger；安装器会按工具数量生成）。
 - 对刀配置中的 variable_tool_count（如果加载 calibration.cfg 或 calibration-eddy.cfg）。
 - 每个工具的温度、风扇、偏移和料盘映射；不要只改数字而漏掉真实硬件 section。
 
-安装器的 configure 模式会把热端数量写入 multitool_config.cfg，并尝试同步对刀和 CxChanger 模板中的工具数量；对于已经手工修改过的文件，仍需人工检查。
+安装器的 configure 模式会把热端数量写入 multitool_config.cfg，同步对刀配置中的工具数量，并按该数量展开换头 Profile 的每工具模板；对于已经手工修改过的文件，仍需人工检查。
 
 ## section 名称与硬件模式
 
@@ -89,12 +89,13 @@ sensor_pin: TODO_T1_SENSOR
 
 ## 工具数量与扩展板上限
 
-插件主模块允许 1 到 16 个工具；安装器生成的扩展板模板有额外上限：
+插件主模块允许 1 到 16 个工具；安装器中的 PCB Profile 有额外上限：
 
 - 通用自定义多热端板：最多 8 个工具。
-- LSP CAN_XII 模板：最多 12 个工具。
+- LSP CAN_XII：最多 12 个工具。
+- ZXZ-CAN_12：最多 12 个工具。
 
-扩展板上限来自生成模板，不改变插件本身的 T0 起始规则。超过扩展板实际输出数量会导致引脚或 section 缺失，不要只增大 tool_count。
+扩展板上限来自 PCB Profile，不改变插件本身的 T0 起始规则。超过扩展板实际输出数量会导致引脚或 section 缺失，不要只增大 tool_count。当前 Profile 及 ZXZ 引脚见 [Profile 配置格式](https://github.com/null01024/klipper-toolchange-stats/wiki/Profile-Format)。
 
 ## 命令验证
 

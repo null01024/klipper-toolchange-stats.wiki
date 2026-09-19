@@ -106,7 +106,7 @@ GH_PROXY=https://v6.gh-proxy.org/ wget -O - https://v6.gh-proxy.org/https://raw.
 
 | 安装器问题 | 新手选择方法 |
 | --- | --- |
-| 多热端扩展板 | 使用 LSP CAN_XII 就选择对应项，否则选择通用板 |
+| 多热端扩展板 | 按实物选择：`1` 通用板、`2` LSP CAN_XII、`3` ZXZ-CAN_12；不确定时不要猜引脚 |
 | 对刀方案 | 暂时不确定时选 `0`，先完成基础换头，再添加自动对刀 |
 | 换头方案 | 使用 CxChanger 选 `1`，其他机构选 `0` 自定义 |
 | 热端数量 | 输入真实工具数量，例如 2 个工具就填 `2` |
@@ -175,7 +175,9 @@ GH_PROXY=https://v6.gh-proxy.org/ wget -O - https://v6.gh-proxy.org/https://raw.
 
 使用通用扩展板时，还要找到 `[board_pins multihotend]` 下的 `aliases`。其中 `T0H=`、`T0S=`、`IO0=` 等等号后默认是空的，不会被搜索 `TODO_` 找到；必须按扩展板实际引脚填写。
 
-使用 LSP CAN_XII 时，安装器已经填好板载引脚名称，但仍要确认 CAN UUID、热敏类型和实际挤出机构参数。
+使用 LSP CAN_XII 时，安装器已经填好板载引脚名称，但仍要确认 CAN UUID、热敏类型和实际挤出机构参数。选择独立停靠坞风扇时，LSP 与通用板一样仍需逐个填写 `TODO_DOCK_FAN_Tn_PIN`。
+
+使用 ZXZ-CAN_12 时，加热、热敏、限位和 `FAN0..FAN11` aliases 已固定。选择“每工具一个”停靠坞风扇时，安装器会自动让 `dock_fan_tN` 使用 `multihotend:FANn`；选择共享风扇时仍需填写 `TODO_DOCK_FAN_PIN`。`BOARD_FAN0/1` 与 `RGB0..3` 只提供 aliases，不会自动生成额外配置段。完整映射见 [Profile 配置格式](https://github.com/null01024/klipper-toolchange-stats/wiki/Profile-Format)。
 
 模板中的温度上限、加热功率和 PID 只是起点，不代表适合你的热端。最高温度不得超过热敏、加热器和热端组件的安全范围；第一次打印前要逐个热端完成 PID 校准。
 
@@ -221,7 +223,7 @@ T2 使用 [extruder2]
 
 #### 使用 CxChanger
 
-打开 `change_tool.cfg`，逐个填写并实测：
+安装器从 `profiles/toolchange/10-cxchanger.conf` 生成 `change_tool.cfg`，并按实际工具数量创建 `t0` 到 `t{tool_count-1}` 的坞位变量。打开生成文件，逐个填写并实测：
 
 - 每个工具的停靠 X/Y 坐标；
 - 进入、横移和避让距离；
@@ -450,7 +452,9 @@ OrcaSlicer 2.4.2 至少完成以下设置：
 
 - [ ] 安装脚本执行完成；
 - [ ] 配置目录中没有未处理的 `TODO_`；
+- [ ] 安装时选择的扩展板与机器上的实际板卡一致；
 - [ ] 使用通用扩展板时，`aliases` 中需要使用的引脚已经填写；
+- [ ] 使用 ZXZ-CAN_12 时，已按共享或独立接线方式核对停靠坞风扇配置；
 - [ ] Klipper 和 Moonraker 能正常连接；
 - [ ] Mainsail 显示的工具数量与 `tool_count` 一致；
 - [ ] Mainsail 能看到换头系统，绿色工具编号与机器实际状态一致；

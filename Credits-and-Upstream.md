@@ -10,7 +10,7 @@
 
 ## CxChanger
 
-[CxChanger](https://github.com/cx330-TXY/CxChanger) 是独立的工具停靠/磁吸换头方案，归 `cx330-TXY` 社区/作者所有。仓库的 [`schemes/CxChanger/change_tool.cfg`](https://github.com/null01024/klipper-toolchange-stats/blob/main/schemes/CxChanger/change_tool.cfg) 是面向该机构的 G-code 路径模板：它集中定义 dock 坐标、速度和横移参数，并由本项目的 `multitool_release_tool`/`multitool_pickup_tool` 钩子转发。实际机械尺寸、引脚、坐标和安全性由用户负责确认。
+[CxChanger](https://github.com/cx330-TXY/CxChanger) 是独立的工具停靠/磁吸换头方案，归 `cx330-TXY` 社区/作者所有。仓库的 [`profiles/toolchange/10-cxchanger.conf`](https://github.com/null01024/klipper-toolchange-stats/blob/main/profiles/toolchange/10-cxchanger.conf) 包含面向该机构的 G-code 路径 Profile：安装器按工具数量生成 dock 坐标变量，并由本项目的 `multitool_release_tool`/`multitool_pickup_tool` 钩子转发。实际机械尺寸、引脚、坐标和安全性由用户负责确认。
 
 ## Klipper
 

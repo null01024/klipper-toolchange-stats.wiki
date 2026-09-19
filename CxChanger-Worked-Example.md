@@ -1,20 +1,20 @@
 # CxChanger 完整示例
 
-本页把仓库中的 `schemes/CxChanger/change_tool.cfg` 接到插件主流程。示例只使用占位符，不包含任何机器专用坐标；所有坞位坐标、方向和速度都必须在你的机器上重新测量。
+本页说明安装器如何把 `profiles/toolchange/10-cxchanger.conf` 生成的 `change_tool.cfg` 接到插件主流程。Profile 中只有起始值，不包含任何机器专用校准结果；所有坞位坐标、方向和速度都必须在你的机器上重新测量。
 
-CxChanger 模板来源于 [CxChanger 项目](https://github.com/cx330-TXY/CxChanger)。插件仓库中的模板只负责 Klipper 宏路径，不替你判断机构是否能安全运动。
+CxChanger 方案来源于 [CxChanger 项目](https://github.com/cx330-TXY/CxChanger)。插件仓库中的 Profile 正文只负责 Klipper 宏路径，不替你判断机构是否能安全运动。
 
 安装器的 CxChanger 自动配置固定使用共享物理 E 步进模式。若你的 CxChanger 改造为每个工具独立 E 步进，不要选择该自动方案；使用自定义换头方案，并手工接入本页路径和[独立挤出配置](https://github.com/null01024/klipper-toolchange-stats/wiki/Shared-and-Independent-Extrusion)。
 
 ## 文件关系
 
-安装脚本选择 CxChanger 后，模板会被复制为：
+安装脚本选择 CxChanger 后，会从 Profile 正文生成：
 
 ```text
 ~/printer_data/config/multitool/change_tool.cfg
 ```
 
-它包含三个宏：
+安装器会先按 `tool_count` 展开每工具坐标变量，再写入三个宏：
 
 - `_multitool_cfg`：保存速度、横移、避让和各工具坞位变量。
 - `_release_tool`：按照 CxChanger 的顺序把当前工具放回坞。
@@ -25,16 +25,14 @@ CxChanger 模板来源于 [CxChanger 项目](https://github.com/cx330-TXY/CxChan
 ```ini
 [gcode_macro multitool_release_tool]
 gcode:
-    _release_tool TOOL={params.TOOL|int}
-    M400
+    _release_tool TOOL={params.TOOL}
 
 [gcode_macro multitool_pickup_tool]
 gcode:
-    _pickup_tool TOOL={params.TOOL|int}
-    M400
+    _pickup_tool TOOL={params.TOOL}
 ```
 
-如果你直接修改安装生成的配置文件，请保留且只保留一组这两个公开宏；不要把 `Tn` 或 `CHANGE_TOOL` 写入 `_release_tool`、`_pickup_tool` 或转发宏。
+`TOOL` 会始终传给 Profile 声明的私有宏；当前 CxChanger Profile 中的 `_release_tool` 和 `_pickup_tool` 自己在运动末尾执行 `M400`。如果你直接修改安装生成的配置文件，请保留且只保留一组这两个公开宏；不要把 `Tn` 或 `CHANGE_TOOL` 写入 `_release_tool`、`_pickup_tool` 或转发宏。
 
 ## 参数容器
 
@@ -61,7 +59,7 @@ gcode:
 
 仓库模板中的初始值是 `feed_safe=15000`、`feed_fast=1200`、`feed_slow=400`、`dock_shift_x=-3.5`、`dock_dodge_y=14`、`dock_safe_y=25`，以及各坞位为 `0`。这些是模板默认值，不是可直接用于你的机构的校准结果；第一次调试必须改成低速并实测。
 
-`tool_count` 为多少，就必须提供从 `t0` 到 `t{tool_count-1}` 的变量；不要把不存在的工具号写进 OrcaSlicer 或配置。
+安装器会为 `t0` 到 `t{tool_count-1}` 生成且只生成对应坐标变量。不要手工漏掉已配置工具的坐标，也不要把不存在的工具号写进 OrcaSlicer 或配置。
 
 ## 释放路径
 

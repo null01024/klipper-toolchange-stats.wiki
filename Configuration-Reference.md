@@ -163,4 +163,4 @@ calibration_y: -4
 
 ## 仓库模板中的其他 section
 
-`multitool_config.cfg` 还包含温度覆写宏 `M104`/`M109`；`calibration.cfg` 包含 `_TOOL_CALIB_VARS`、`CALIBRATE_TOOL`、`CALIBRATE_ALL_TOOLS` 等宏。`schemes/CxChanger/change_tool.cfg` 包含 `_multitool_cfg`、`_release_tool`、`_pickup_tool`。这些宏的可调参数来自各自的 cfg 文件，不是 Python module 的 `config.get*` 参数；使用方法见[CxChanger 示例](https://github.com/null01024/klipper-toolchange-stats/wiki/CxChanger-Worked-Example)。
+`multitool_config.cfg` 还包含温度覆写宏 `M104`/`M109`；`calibration.cfg` 包含 `_TOOL_CALIB_VARS`、`CALIBRATE_TOOL`、`CALIBRATE_ALL_TOOLS` 等宏。选择 CxChanger 时，安装器从 `profiles/toolchange/10-cxchanger.conf` 生成 `change_tool.cfg`，其中包含 `_multitool_cfg`、`_release_tool`、`_pickup_tool`，并按工具数量展开 dock 坐标变量。这些宏的可调参数来自各自的 cfg 文件，不是 Python module 的 `config.get*` 参数；Profile 接口见 [Profile 配置格式](https://github.com/null01024/klipper-toolchange-stats/wiki/Profile-Format)，使用方法见 [CxChanger 示例](https://github.com/null01024/klipper-toolchange-stats/wiki/CxChanger-Worked-Example)。

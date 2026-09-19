@@ -54,6 +54,7 @@
 
 ## 参考
 
+- [Profile 配置格式](https://github.com/null01024/klipper-toolchange-stats/wiki/Profile-Format)
 - [G-code 参考](https://github.com/null01024/klipper-toolchange-stats/wiki/G-Code-Reference)
 - [配置参考](https://github.com/null01024/klipper-toolchange-stats/wiki/Configuration-Reference)
 - [状态字段参考](https://github.com/null01024/klipper-toolchange-stats/wiki/Status-Reference)

@@ -5,7 +5,7 @@
 安装器有两种模式：
 
 - **plugins**：只安装或更新 Klipper 插件软链接、可选 Moonraker 组件和可选 Mainsail 产物，不修改 printer.cfg、moonraker.conf 或 multitool 配置目录。
-- **configure**：在安装插件的同时生成多热端配置、可选校准配置和 CxChanger 配置，并尝试注入 [include multitool/*.cfg]。该模式会替换现有 multitool 配置目录，因此必须先备份。
+- **configure**：在安装插件的同时从仓库 Profile 生成多热端配置和可选换头方案配置，部署可选校准配置，并尝试注入 [include multitool/*.cfg]。该模式会替换现有 multitool 配置目录，因此必须先备份。
 
 ## 安装前备份
 
@@ -101,9 +101,9 @@ KLIPPER_PATH=/替换为真实/klipper MOONRAKER_PATH=/替换为真实/moonraker 
 
 选择 1 后不会生成 multihotend.cfg、change_tool.cfg 或校准配置，也不会注入 printer.cfg include。选择 2 后，脚本会继续询问：
 
-1. 通用多热端板或 LSP CAN_XII。
+1. PCB Profile（当前 `1` 通用自定义多热端板、`2` LSP CAN_XII、`3` ZXZ-CAN_12；默认 `1`）。
 2. 无对刀、微动对刀或涡流对刀。
-3. 自定义换头或 CxChanger。
+3. 换头方案（`0` 内置自定义且为默认；当前 `1` 为 CxChanger Profile）。
 4. 热端数量。
 5. 共享挤出机或独立挤出机（CxChanger 会固定为共享挤出机）。
 6. dock_fan 共享或每工具一个（独立工具头模式固定为每工具一个）。
@@ -115,6 +115,10 @@ KLIPPER_PATH=/替换为真实/klipper MOONRAKER_PATH=/替换为真实/moonraker 
 INSTALL_MODE=plugins bash "$HOME/klipper-toolchange-stats/install.sh"
 INSTALL_MODE=configure bash "$HOME/klipper-toolchange-stats/install.sh"
 ~~~
+
+`configure` 会在仓库同步完成后读取 `profiles/boards/*.conf` 和 `profiles/toolchange/*.conf`。所有 Profile 都会在插件链接、下载和用户配置修改前完成校验；即使坏文件没有被选中，安装也会立即停止。`plugins` 模式不读取 Profile。文件顺序、字段和校验规则见 [Profile 配置格式](https://github.com/null01024/klipper-toolchange-stats/wiki/Profile-Format)。
+
+停靠坞风扇选择“每工具一个”时，通用板和 LSP CAN_XII 仍会生成 `TODO_DOCK_FAN_Tn_PIN`，ZXZ-CAN_12 则自动使用固定的 `multihotend:FANn`。选择共享风扇时，三块板都生成 `TODO_DOCK_FAN_PIN`。
 
 ### plugins 模式会做什么
 
@@ -135,8 +139,8 @@ INSTALL_MODE=configure bash "$HOME/klipper-toolchange-stats/install.sh"
 - 生成一套新的 multitool 配置暂存目录。
 - 复制 multitool_config.cfg，生成 multihotend.cfg。
 - 按选择复制 calibration.cfg 或下载 calibration-eddy.cfg。
-- 选择 CxChanger 时复制 change_tool.cfg 并改写两个转发钩子。
-- 把工具数量写入 [multitool]，并尝试同步校准/CxChanger 模板中的工具数。
+- 选择文件型换头方案时，从对应 Profile 生成 change_tool.cfg，并把两个公共钩子改写为携带 TOOL 参数的转发。
+- 把工具数量写入 [multitool]，同步对刀配置中的工具数；换头 Profile 的每工具模板按该数量直接展开。
 - 激活新目录；原有 multitool 目录先移动到 CONFIG_PATH/multitool.backup.随机后缀/multitool。
 - 如果 printer.cfg 没有精确的 [include multitool/*.cfg] 行，就在文件顶部插入它。
 - 如果安装了 lane data 组件且找得到 moonraker.conf，追加 [multitool_lane_data]。
@@ -148,7 +152,7 @@ INSTALL_MODE=configure bash "$HOME/klipper-toolchange-stats/install.sh"
 
 即使脚本提示完成，也不能立即执行换头：
 
-1. 打开 CONFIG_PATH/multitool/multihotend.cfg，替换 TODO_*、CAN UUID、传感器类型、风扇引脚、步进引脚和实际挤出机参数。
+1. 打开 CONFIG_PATH/multitool/multihotend.cfg，替换仍存在的 TODO_*，并确认 CAN UUID、传感器类型、风扇引脚、步进引脚和实际挤出机参数。ZXZ-CAN_12 在独立停靠坞风扇模式下会自动引用 FANn，但其他硬件参数仍需检查。
 2. 打开 multitool_config.cfg，确认 tool_count、共享/独立挤出设置，以及两个钩子宏。
 3. 自定义方案实现真实钩子；CxChanger 方案修改 change_tool.cfg 的停靠坞坐标和速度。
 4. 检查 printer.cfg 顶部只出现一次 [include multitool/*.cfg]。
@@ -193,7 +197,7 @@ QUERY_TOOL_STATUS 能输出当前内存工具、myvariables.cfg 中的持久化�
 
 ### 预检失败
 
-常见原因是 root 用户、缺少 git/sudo/systemctl、未找到 klipper.service、Klipper 路径错误或目录不可写。按错误信息修复后重新运行：
+常见原因是 root 用户、缺少 git/sudo/systemctl、未找到 klipper.service、Klipper 路径错误、目录不可写，或仓库中的 Profile 格式无效。Profile 错误发生在配置激活前；按错误信息修复后重新运行：
 
 ~~~bash
 KLIPPER_PATH=/替换为真实/klipper CONFIG_PATH=/替换为真实/config bash "$HOME/klipper-toolchange-stats/install.sh"

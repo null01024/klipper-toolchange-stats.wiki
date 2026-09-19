@@ -13,6 +13,14 @@
 ├── uninstall.sh
 ├── multitool_config.cfg
 ├── calibration.cfg
+├── profiles/
+│   ├── FORMAT.txt
+│   ├── boards/
+│   │   ├── 00-generic.conf
+│   │   ├── 10-lsp-can-xii.conf
+│   │   └── 20-zxz-can-12.conf
+│   └── toolchange/
+│       └── 10-cxchanger.conf
 ├── klipper/
 │   └── extras/
 │       ├── multitool.py
@@ -25,14 +33,11 @@
 ├── moonraker/
 │   └── components/
 │       └── multitool_lane_data.py
-├── schemes/
-│   └── CxChanger/
-│       └── change_tool.cfg
 └── mainsail/
     └── ...
 ~~~
 
-仓库中的文件是更新来源，不建议直接修改 ~/klipper/klippy/extras 里的软链接目标。需要查看源码时直接打开仓库文件；需要更新时使用 [安装](https://github.com/null01024/klipper-toolchange-stats/wiki/Installation) 流程。
+仓库中的文件是更新来源，不建议直接修改 ~/klipper/klippy/extras 里的软链接目标。`profiles/` 中的文件负责生成 PCB 和换头方案菜单及配置，格式见 [Profile 配置格式](https://github.com/null01024/klipper-toolchange-stats/wiki/Profile-Format)。需要查看源码时直接打开仓库文件；需要更新时使用 [安装](https://github.com/null01024/klipper-toolchange-stats/wiki/Installation) 流程。
 
 ## Klipper extras 软链接
 
@@ -78,7 +83,7 @@ configure 模式使用默认配置目录 $CONFIG_PATH=~/printer_data/config，�
 └── multitool/
     ├── multitool_config.cfg
     ├── multihotend.cfg
-    ├── change_tool.cfg             # 选择 CxChanger 时存在
+    ├── change_tool.cfg             # 选择文件型换头方案时存在
     ├── calibration.cfg             # 选择微动对刀时存在
     └── calibration-eddy.cfg        # 选择涡流对刀时存在
 ~~~
@@ -114,11 +119,11 @@ configure 模式使用默认配置目录 $CONFIG_PATH=~/printer_data/config，�
 - 共享模式下的完整 [extruder] 与 heater-only [extruder1]、[extruder2] 等。
 - 独立工具头模式下每个工具完整的 [extruderN] 和 TMC 驱动。
 
-所有 TODO_*、CAN UUID、传感器类型、风扇引脚和步进参数都必须由用户替换。该文件不是通用的即插即用配置。
+所有仍存在的 TODO_*、CAN UUID、传感器类型、风扇引脚和步进参数都必须由用户确认或替换。固定板卡 aliases 会直接写入；ZXZ-CAN_12 在每工具独立风扇模式下还会直接引用 `multihotend:FANn`。该文件不是通用的即插即用配置。
 
 ### change_tool.cfg
 
-选择 CxChanger 时复制的运动模板。_multitool_cfg 宏集中保存速度、横移/避让距离和每个工具的 dock 坐标；_release_tool 和 _pickup_tool 按 TOOL 查找变量并执行动作。坐标和速度必须实测，详见 [CxChanger 工作示例](https://github.com/null01024/klipper-toolchange-stats/wiki/CxChanger-Worked-Example)。
+选择文件型换头方案时，安装器从对应 Profile 生成该文件。当前 CxChanger 使用 `profiles/toolchange/10-cxchanger.conf`；安装器按工具数量展开 dock 坐标变量，_multitool_cfg 宏集中保存速度、横移和避让距离，_release_tool 与 _pickup_tool 按 TOOL 查找变量并执行动作。坐标和速度必须实测，详见 [CxChanger 工作示例](https://github.com/null01024/klipper-toolchange-stats/wiki/CxChanger-Worked-Example)。
 
 ### 对刀配置
 
@@ -165,7 +170,7 @@ configure 模式使用默认配置目录 $CONFIG_PATH=~/printer_data/config，�
 
 更新仓库只改变源码；软链接会继续指向同一个仓库路径，因此下一次 Klipper 重启会加载新源码。更新脚本还会 fast-forward 当前分支，并清理本仓库的孤儿链接。
 
-更新不会把用户配置自动迁移到新模板。尤其是重新运行 configure 时，新的 multitool 目录会重新生成，旧配置进入备份目录；升级后应逐项比较并手动合并需要的改动。
+更新不会把用户配置自动迁移到新模板。尤其是重新运行 configure 时，安装器会先校验当前仓库内的全部 Profile，再按本次选择重新生成 multitool 目录，旧配置进入备份目录；升级后应逐项比较并手动合并需要的改动。
 
 ## 结构验证清单
 

@@ -67,7 +67,7 @@ INSTALL_MODE=plugins bash ~/klipper-toolchange-stats/install.sh
 - 交互式询问是否用仓库内置构建产物更新已有的 ~/mainsail；
 - 清理指向本仓库、但源文件已经删除的孤儿软链接。
 
-该模式不会修改 config/multitool、printer.cfg 或 moonraker.conf，也不会自动安装对刀 Python 插件。前端选择默认为不处理；要更新 Mainsail，应交互运行脚本并在前端选项中选择 Mainsail，详见 [Mainsail 前端](https://github.com/null01024/klipper-toolchange-stats/wiki/Mainsail-Frontend)。
+该模式不会读取 PCB 或换头 Profile，也不会修改 config/multitool、printer.cfg 或 moonraker.conf，或自动安装对刀 Python 插件。前端选择默认为不处理；要更新 Mainsail，应交互运行脚本并在前端选项中选择 Mainsail，详见 [Mainsail 前端](https://github.com/null01024/klipper-toolchange-stats/wiki/Mainsail-Frontend)。
 
 ### configure 模式
 
@@ -75,13 +75,15 @@ INSTALL_MODE=plugins bash ~/klipper-toolchange-stats/install.sh
 INSTALL_MODE=configure bash ~/klipper-toolchange-stats/install.sh
 ~~~
 
-该模式除插件链接外，还会交互询问扩展板、工具数量、硬件模式、换头方案和对刀方案，并执行以下操作：
+该模式除插件链接外，还会交互询问扩展板、工具数量、硬件模式、换头方案和对刀方案。仓库同步后，安装器会先校验 `profiles/boards/*.conf` 和 `profiles/toolchange/*.conf` 中的全部文件；坏的未选中 Profile 也会在插件链接、下载和用户配置修改前中止安装。
+
+校验通过后执行以下操作：
 
 1. 生成新的暂存配置目录；
 2. 把现有 config/multitool 移到 config/multitool.backup.XXXXXX；
 3. 写入 multitool_config.cfg、生成 multihotend.cfg；
 4. 按选择复制 calibration.cfg 或 calibration-eddy.cfg；
-5. 选择 CxChanger 时复制 change_tool.cfg 并调整工具数量；
+5. 选择文件型换头方案时，从 Profile 生成 change_tool.cfg，并按工具数量展开重复块；
 6. 在 printer.cfg 顶部添加准确的 [include multitool/*.cfg]（如果尚不存在）；
 7. 如果成功链接 lane_data 组件，在 moonraker.conf 末尾追加 [multitool_lane_data]（如果尚不存在）；
 8. 重启 Klipper；moonraker.conf 被修改时再尝试重启 Moonraker；
@@ -89,7 +91,7 @@ INSTALL_MODE=configure bash ~/klipper-toolchange-stats/install.sh
 
 configure 模式不是配置合并器。旧 multitool 目录会整体备份，新目录只从模板和生成器建立；必须在重启前把所有 TODO 引脚、挤出机参数、钩子宏、工具坞坐标和校准参数补齐。脚本会报告旧目录的备份路径，但不会替你把旧文件的修改合并到新模板。
 
-INSTALL_MODE 只跳过“选择安装模式”这一步；configure 的硬件和方案问题仍可能需要交互输入。不要把它直接当成无人值守升级命令。
+INSTALL_MODE 只跳过“选择安装模式”这一步；configure 的硬件和方案问题仍可能需要交互输入。不要把它直接当成无人值守升级命令。Profile 文件接口见 [Profile 配置格式](https://github.com/null01024/klipper-toolchange-stats/wiki/Profile-Format)。
 
 ## 手动更新流程
 

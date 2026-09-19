@@ -8,10 +8,10 @@
 
 | 选择 | 适用情况 | 安装器行为 |
 | --- | --- | --- |
-| `custom` 自定义 | 你有自己的停靠坞、磁吸结构或机械换头宏 | 只部署基础模板；你必须实现 `multitool_release_tool` 和 `multitool_pickup_tool`。 |
-| `cxchanger` CxChanger | 机械结构与 CxChanger 的停靠坞运动模型一致 | 复制 `change_tool.cfg`，并把两个插件钩子转发到 `_release_tool` / `_pickup_tool`；仍需填写实测坐标和速度。 |
+| 自定义（`0`，默认） | 你有自己的停靠坞、磁吸结构或机械换头宏 | 只部署基础模板；你必须实现 `multitool_release_tool` 和 `multitool_pickup_tool`。 |
+| CxChanger（`1`） | 机械结构与 CxChanger 的停靠坞运动模型一致 | 从 CxChanger Profile 生成 `change_tool.cfg`，并把两个公共钩子携带 `TOOL` 转发到 `_release_tool` / `_pickup_tool`；仍需填写实测坐标和速度。 |
 
-即使选择 CxChanger，模板里的坐标和速度也只是示例值。不要在未替换 `variable_tN_dock_x`、`variable_tN_dock_y`、`dock_shift_x`、`dock_dodge_y`、`dock_safe_y`、`feed_*` 前执行 `T0`。
+即使选择 CxChanger，Profile 生成的坐标和速度也只是起始值。不要在未按实测修改 `variable_tN_dock_x`、`variable_tN_dock_y`、`dock_shift_x`、`dock_dodge_y`、`dock_safe_y`、`feed_*` 前执行 `T0`。
 
 ### 2. 挤出硬件模式
 
@@ -64,7 +64,7 @@ gcode:
 
 ## CxChanger 方案
 
-选择 CxChanger 后，安装脚本会把仓库中的模板复制为：
+选择 CxChanger 后，安装脚本会读取 `profiles/toolchange/10-cxchanger.conf`，按所选工具数量生成：
 
 ```text
 ~/printer_data/config/multitool/change_tool.cfg
@@ -86,36 +86,41 @@ gcode:
 
 ```ini
 [gcode_macro _multitool_cfg]
-variable_feed_safe: TODO_FEED_SAFE
-variable_feed_fast: TODO_FEED_FAST
-variable_feed_slow: TODO_FEED_SLOW
-variable_dock_shift_x: TODO_DOCK_SHIFT_X
-variable_dock_dodge_y: TODO_DOCK_DODGE_Y
-variable_dock_safe_y: TODO_DOCK_SAFE_Y
-variable_t0_dock_x: TODO_T0_DOCK_X
-variable_t0_dock_y: TODO_T0_DOCK_Y
-variable_t1_dock_x: TODO_T1_DOCK_X
-variable_t1_dock_y: TODO_T1_DOCK_Y
+variable_feed_safe: 15000
+variable_feed_fast: 1200
+variable_feed_slow: 400
+variable_dock_shift_x: -3.5
+variable_dock_dodge_y: 14
+variable_dock_safe_y: 25
+variable_t0_dock_x: 0
+variable_t0_dock_y: 0
+variable_t1_dock_x: 0
+variable_t1_dock_y: 0
 gcode:
 ```
 
-以上 `TODO_*` 值不能直接启动，必须替换并删除或保留有效的说明注释。`tool_count` 大于模板现有工具数量时，安装脚本会尝试调整 `t0..tN` 坐标变量；仍需逐个填写并实测。CxChanger 在安装器中固定选择共享挤出机模式；如果你的 CxChanger 改造使用独立 E 步进，请不要直接使用该模板，应改为自定义方案并参见独立挤出配置。
+上面是 Profile 的起始值，不是当前机器的校准结果。安装器会只生成 `t0` 到 `t{tool_count-1}` 的坐标变量；必须逐个填写并实测后才能执行换头。CxChanger Profile 固定使用共享挤出机模式；如果你的 CxChanger 改造使用独立 E 步进，请不要直接使用该方案，应选择自定义方案并参见独立挤出配置。
 
 ## 扩展板选择
 
-`configure` 模式还会询问多热端扩展板：
+`configure` 模式按仓库中的 PCB Profile 生成扩展板菜单，当前顺序为：
 
-- 通用自定义多热端板：生成 `T0H`、`T0S`、`IO0` 等别名，最多 8 个热端；必须把 `[board_pins multihotend]` 中等号后的空值替换成真实 MCU 引脚。
-- LSP CAN_XII：生成固定的 `T0..T11`、`IO0..IO11` 别名，最多 12 个热端；仍需填写 CAN UUID、风扇和挤出机等 `TODO_*` 值。
+| 编号 | 扩展板 | 上限 | 独立停靠坞风扇 |
+| ---: | --- | ---: | --- |
+| 1 | 通用自定义多热端板（默认） | 8 | 每个工具生成 `TODO_DOCK_FAN_Tn_PIN` |
+| 2 | LSP CAN_XII | 12 | 每个工具生成 `TODO_DOCK_FAN_Tn_PIN` |
+| 3 | ZXZ-CAN_12 | 12 | 自动使用固定的 `multihotend:FANn` |
 
-扩展板类型只影响安装器生成的 `multihotend.cfg`，不改变插件的工具编号规则。不要把私有 CAN UUID 或真实引脚发布到 Wiki。
+通用板必须填写 `[board_pins multihotend]` 中的空 aliases。LSP CAN_XII 和 ZXZ-CAN_12 已提供固定板载 aliases；其中 ZXZ 的加热、热敏、限位和 `FAN0..FAN11` 均已写入。无论选择哪块板，共享停靠坞风扇仍使用 `TODO_DOCK_FAN_PIN`，CAN UUID、热敏类型和挤出机参数也必须按机器确认。
+
+扩展板类型只影响安装器生成的 `multihotend.cfg`，不改变插件的工具编号规则。完整 Profile 规则和 ZXZ 引脚表见 [Profile 配置格式](https://github.com/null01024/klipper-toolchange-stats/wiki/Profile-Format)。不要把私有 CAN UUID 发布到 Wiki。
 
 ## 模式选择后的检查
 
 修改配置前，用下面的表确认关键项：
 
 ```text
-工具数量：          ______（1..16；扩展板模板另有上限）
+工具数量：          ______（1..16；PCB Profile 另有上限）
 工具 0 section：     [extruder]
 工具 1 section：     [extruder1]
 物理 E 步进：        共享 / 独立

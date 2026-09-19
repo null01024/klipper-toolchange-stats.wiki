@@ -101,7 +101,7 @@ KLIPPER_PATH=/替换为真实/klipper MOONRAKER_PATH=/替换为真实/moonraker 
 
 选择 1 后不会生成 multihotend.cfg、change_tool.cfg 或校准配置，也不会注入 printer.cfg include。选择 2 后，脚本会继续询问：
 
-1. PCB Profile（当前 `1` 通用自定义多热端板、`2` LSP CAN_XII、`3` ZXZ-CAN_12；默认 `1`）。
+1. PCB Profile（当前 `1` 通用自定义多热端板、`2` LSP CAN_XII、`3` ZXZ-CAN_12、`4` 小螃蟹换热端扩展板；默认 `1`）。
 2. 无对刀、微动对刀或涡流对刀。
 3. 换头方案（`0` 内置自定义且为默认；当前 `1` 为 CxChanger Profile）。
 4. 热端数量。
@@ -118,7 +118,7 @@ INSTALL_MODE=configure bash "$HOME/klipper-toolchange-stats/install.sh"
 
 `configure` 会在仓库同步完成后读取 `profiles/boards/*.conf` 和 `profiles/toolchange/*.conf`。所有 Profile 都会在插件链接、下载和用户配置修改前完成校验；即使坏文件没有被选中，安装也会立即停止。`plugins` 模式不读取 Profile。文件顺序、字段和校验规则见 [Profile 配置格式](https://github.com/null01024/klipper-toolchange-stats/wiki/Profile-Format)。
 
-停靠坞风扇选择“每工具一个”时，通用板和 LSP CAN_XII 仍会生成 `TODO_DOCK_FAN_Tn_PIN`，ZXZ-CAN_12 则自动使用固定的 `multihotend:FANn`。选择共享风扇时，三块板都生成 `TODO_DOCK_FAN_PIN`。
+停靠坞风扇选择“每工具一个”时，通用板、LSP CAN_XII 和小螃蟹换热端扩展板仍会生成 `TODO_DOCK_FAN_Tn_PIN`，ZXZ-CAN_12 则自动使用固定的 `multihotend:FANn`。选择共享风扇时，四块板都生成 `TODO_DOCK_FAN_PIN`。
 
 ### plugins 模式会做什么
 

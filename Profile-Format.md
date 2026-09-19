@@ -8,7 +8,8 @@ profiles/
 ├── boards/
 │   ├── 00-generic.conf
 │   ├── 10-lsp-can-xii.conf
-│   └── 20-zxz-can-12.conf
+│   ├── 20-zxz-can-12.conf
+│   └── 30-little-crab-hotend-expansion.conf
 └── toolchange/
     └── 10-cxchanger.conf
 ~~~
@@ -63,7 +64,7 @@ aliases:
     ...
 ~~~
 
-正文第一个非空、非注释行必须是唯一的 `aliases:` 声明，alias 名称不能重复。`T0H`/`T0S` 到 `T{max_tools-1}H`/`T{max_tools-1}S` 必须连续、唯一地存在，且不能定义超出 `max_tools` 的热端 alias。`IOn`、`FANn`、`RGBn` 等其他 alias 可以按板卡能力添加。
+正文第一个非空、非注释行必须是唯一的 `aliases:` 声明，alias 名称不能重复。`T0H`/`T0S` 到 `T{max_tools-1}H`/`T{max_tools-1}S` 必须连续、唯一地存在，且不能定义超出 `max_tools` 的热端 alias。`IOn`、`FANn`、`RGB`/`RGBn` 等其他 alias 可以按板卡能力添加。
 
 设置 `dock_fan_alias_prefix=FAN` 时，`FAN0` 到 `FAN{max_tools-1}` 必须全部存在且引脚非空。用户选择“每工具一个停靠坞风扇”后，安装器会生成 `multihotend:FAN0`、`multihotend:FAN1` 等固定引用。共享停靠坞风扇仍生成 `TODO_DOCK_FAN_PIN`，不会自动选取其中一个 `FANn`。
 
@@ -74,8 +75,9 @@ aliases:
 | 1 | 通用自定义多热端板 | 8 | 生成 `TODO_DOCK_FAN_Tn_PIN` |
 | 2 | LSP CAN_XII | 12 | 生成 `TODO_DOCK_FAN_Tn_PIN` |
 | 3 | ZXZ-CAN_12 | 12 | 自动使用 `multihotend:FANn` |
+| 4 | 小螃蟹换热端扩展板 | 8 | 生成 `TODO_DOCK_FAN_Tn_PIN` |
 
-三种板卡的共享风扇模式都生成 `TODO_DOCK_FAN_PIN`。通用板的热端和传感器 aliases 也是空值，必须按实物填写；LSP CAN_XII 与 ZXZ-CAN_12 的板载 aliases 已固定，但 CAN UUID、热敏类型、挤出机和其他 `TODO_*` 参数仍需确认。
+四种板卡的共享风扇模式都生成 `TODO_DOCK_FAN_PIN`。通用板的热端和传感器 aliases 也是空值，必须按实物填写；LSP CAN_XII、ZXZ-CAN_12 与小螃蟹换热端扩展板的板载 aliases 已固定，但 CAN UUID、热敏类型、挤出机和其他 `TODO_*` 参数仍需确认。
 
 ## ZXZ-CAN_12 引脚
 
@@ -108,6 +110,23 @@ aliases:
 | RGB | `RGB3` | PD11 |
 
 `BOARD_FAN0`、`BOARD_FAN1` 和 `RGB0..RGB3` 只是可供手工配置引用的 aliases；当前安装器不会为它们自动生成 `heater_fan`、`fan_generic` 或 LED section。引脚按 Profile 原值使用，安装器不会自动添加 `!`、`^` 或 `~` 极性修饰符。
+
+## 小螃蟹换热端扩展板引脚
+
+`profiles/boards/30-little-crab-hotend-expansion.conf` 将板上 1 起始丝印映射到插件的 0 起始工具编号：H1/T1/IO1 对应 T0，依次到 H8/T8/IO8 对应 T7。
+
+| 工具 | 加热 `TnH` | 热敏 `TnS` | 扩展 IO `IOn` |
+| ---: | --- | --- | --- |
+| T0 | PC6 | PA2 | PC8 |
+| T1 | PC7 | PA0 | PC9 |
+| T2 | PB10 | PA1 | PA8 |
+| T3 | PB2 | PA3 | PA13 |
+| T4 | PB1 | PA4 | PA14 |
+| T5 | PB0 | PA5 | PA15 |
+| T6 | PC5 | PA7 | PC10 |
+| T7 | PC4 | PA6 | PC11 |
+
+板载 WS2812 使用 `RGB=PC12`。`RGB` 仅作为 alias 提供，当前安装器不会自动生成 `neopixel` 或其他 LED section。该板没有声明固定停靠坞风扇 aliases，因此共享和每工具独立风扇模式都需要填写生成的 `TODO_DOCK_FAN*` 引脚。
 
 ## 换头方案 Profile
 

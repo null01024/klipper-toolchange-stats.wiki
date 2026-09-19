@@ -18,7 +18,8 @@
 │   ├── boards/
 │   │   ├── 00-generic.conf
 │   │   ├── 10-lsp-can-xii.conf
-│   │   └── 20-zxz-can-12.conf
+│   │   ├── 20-zxz-can-12.conf
+│   │   └── 30-little-crab-hotend-expansion.conf
 │   └── toolchange/
 │       └── 10-cxchanger.conf
 ├── klipper/

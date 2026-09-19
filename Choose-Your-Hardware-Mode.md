@@ -110,10 +110,11 @@ gcode:
 | 1 | 通用自定义多热端板（默认） | 8 | 每个工具生成 `TODO_DOCK_FAN_Tn_PIN` |
 | 2 | LSP CAN_XII | 12 | 每个工具生成 `TODO_DOCK_FAN_Tn_PIN` |
 | 3 | ZXZ-CAN_12 | 12 | 自动使用固定的 `multihotend:FANn` |
+| 4 | 小螃蟹换热端扩展板 | 8 | 每个工具生成 `TODO_DOCK_FAN_Tn_PIN` |
 
-通用板必须填写 `[board_pins multihotend]` 中的空 aliases。LSP CAN_XII 和 ZXZ-CAN_12 已提供固定板载 aliases；其中 ZXZ 的加热、热敏、限位和 `FAN0..FAN11` 均已写入。无论选择哪块板，共享停靠坞风扇仍使用 `TODO_DOCK_FAN_PIN`，CAN UUID、热敏类型和挤出机参数也必须按机器确认。
+通用板必须填写 `[board_pins multihotend]` 中的空 aliases。LSP CAN_XII、ZXZ-CAN_12 和小螃蟹换热端扩展板已提供固定板载 aliases；其中 ZXZ 的加热、热敏、限位和 `FAN0..FAN11` 均已写入，小螃蟹的 8 路加热、热敏、扩展 IO 和 `RGB` 已写入。无论选择哪块板，共享停靠坞风扇仍使用 `TODO_DOCK_FAN_PIN`，CAN UUID、热敏类型和挤出机参数也必须按机器确认。
 
-扩展板类型只影响安装器生成的 `multihotend.cfg`，不改变插件的工具编号规则。完整 Profile 规则和 ZXZ 引脚表见 [Profile 配置格式](https://github.com/null01024/klipper-toolchange-stats/wiki/Profile-Format)。不要把私有 CAN UUID 发布到 Wiki。
+扩展板类型只影响安装器生成的 `multihotend.cfg`，不改变插件的工具编号规则。完整 Profile 规则和板卡引脚表见 [Profile 配置格式](https://github.com/null01024/klipper-toolchange-stats/wiki/Profile-Format)。不要把私有 CAN UUID 发布到 Wiki。
 
 ## 模式选择后的检查
 

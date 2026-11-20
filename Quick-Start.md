@@ -95,10 +95,10 @@ GH_PROXY=https://v6.gh-proxy.org/ wget -O - https://v6.gh-proxy.org/https://raw.
 2. 自动完成换热端配置
 ```
 
-- **准备使用安装器生成全新热端配置：选择 `2`**。脚本会创建包含热端和送丝电机在内的一套新配置，本文后续以这个选项为主。
-- 希望保留现有热端配置和文件布局，只安装插件：选择 `1`，然后按[最小配置](https://github.com/null01024/klipper-toolchange-stats/wiki/Minimal-Configuration)手工接入。
+- **需要向导补齐配置时，选择 `2`**。本文后续以这个选项为主。
+- 只更新插件或准备自己编写配置时，选择 `1`，再按[最小配置](https://github.com/null01024/klipper-toolchange-stats/wiki/Minimal-Configuration)接入。
 
-选择 `2` 时，如果已经存在 `~/printer_data/config/multitool/`，脚本会先把它移到一个名称带 `backup` 的目录，再创建新目录。终端会显示真实备份位置；不要删除它。
+模式 `2` 在 `~/printer_data/config/multitool/` 下按文件检查，只新增缺失项。现有文件（包括空文件）及自建宏原样保留。安装结束时会分别列出新增和跳过的文件。
 
 ### 后续菜单怎么选
 
@@ -106,12 +106,13 @@ GH_PROXY=https://v6.gh-proxy.org/ wget -O - https://v6.gh-proxy.org/https://raw.
 
 | 安装器问题 | 新手选择方法 |
 | --- | --- |
-| 多热端扩展板 | 按实物选择：`1` 通用板、`2` LSP CAN_XII、`3` ZXZ-CAN_12、`4` 小螃蟹换热端扩展板；不确定时不要猜引脚 |
+| 多热端扩展板 | 按实物选择，`1` 通用板、`2` ZXZ-CAN_12、`3` 小螃蟹换热端扩展板、`4` ZXZ-ERCF_8 |
 | 对刀方案 | 暂时不确定时选 `0`，先完成基础换头，再添加自动对刀 |
 | 换头方案 | 使用 CxChanger 选 `1`，其他机构选 `0` 自定义 |
 | 热端数量 | 输入真实工具数量，例如 2 个工具就填 `2` |
 | 挤出机类型 | 自定义换头方案按第 1 步选择；CxChanger 会自动使用共享挤出机 |
 | 停靠坞风扇 | 共享送丝电机时按实际接线选择；独立送丝电机时会自动设为每工具一个 |
+| 热端 RGB | 默认 `0` 跳过。接有可寻址灯带时选 `1`，再按[热端 RGB 状态灯](https://github.com/null01024/klipper-toolchange-stats/wiki/RGB-Status-Lights)填写引脚 |
 | 配套前端 | 已经使用原版 Mainsail 时选 `1`；没有 Mainsail 时选 `0` |
 
 安装器中的 CxChanger 自动配置只适用于共享送丝电机。CxChanger 改装为独立送丝电机时，请选择自定义方案，并按[共享与独立挤出](https://github.com/null01024/klipper-toolchange-stats/wiki/Shared-and-Independent-Extrusion)手动配置。
@@ -143,7 +144,7 @@ GH_PROXY=https://v6.gh-proxy.org/ wget -O - https://v6.gh-proxy.org/https://raw.
 ~/printer_data/config/multitool/
 ```
 
-先搜索这个目录中的 `TODO_`。只要还有未替换的 `TODO_`，就不要启动加热、送丝或换头。
+先搜索这个目录中的 `TODO_`。若选择了 RGB，请在 `multitool_rgb_effects.cfg` 中替换 `TODO_RGB_PIN`，或填写已有灯带名。完成已加载配置的占位项后再启动加热、送丝或换头。
 
 ### 先处理原有热端配置
 
@@ -175,11 +176,9 @@ GH_PROXY=https://v6.gh-proxy.org/ wget -O - https://v6.gh-proxy.org/https://raw.
 
 使用通用扩展板时，还要找到 `[board_pins multihotend]` 下的 `aliases`。其中 `T0H=`、`T0S=`、`IO0=` 等等号后默认是空的，不会被搜索 `TODO_` 找到；必须按扩展板实际引脚填写。
 
-使用 LSP CAN_XII 时，安装器已经填好板载引脚名称，但仍要确认 CAN UUID、热敏类型和实际挤出机构参数。选择独立停靠坞风扇时，LSP 与通用板一样仍需逐个填写 `TODO_DOCK_FAN_Tn_PIN`。
+选择每工具独立停靠坞风扇时，通用板和小螃蟹换热端扩展板需逐个填写 `TODO_DOCK_FAN_Tn_PIN`。ZXZ-CAN_12 和 ZXZ-ERCF_8 分别使用板上固定的 `FAN0..FAN11` 和 `FAN0..FAN7`。四种板型选择共享风扇时都要填写 `TODO_DOCK_FAN_PIN`。
 
-使用小螃蟹换热端扩展板时，板上丝印的 H1/T1/IO1 到 H8/T8/IO8 已依次映射为插件的 T0 到 T7，`RGB=PC12` 仅作为 WS2812 alias 提供。选择独立停靠坞风扇时仍需逐个填写 `TODO_DOCK_FAN_Tn_PIN`；选择共享风扇时填写 `TODO_DOCK_FAN_PIN`。完整映射见 [Profile 配置格式](https://github.com/null01024/klipper-toolchange-stats/wiki/Profile-Format)。
-
-使用 ZXZ-CAN_12 时，加热、热敏、限位和 `FAN0..FAN11` aliases 已固定。选择“每工具一个”停靠坞风扇时，安装器会自动让 `dock_fan_tN` 使用 `multihotend:FANn`；选择共享风扇时仍需填写 `TODO_DOCK_FAN_PIN`。`BOARD_FAN0/1` 与 `RGB0..3` 只提供 aliases，不会自动生成额外配置段。完整映射见 [Profile 配置格式](https://github.com/null01024/klipper-toolchange-stats/wiki/Profile-Format)。
+小螃蟹板的 H1/T1/IO1 对应 T0，依次到 H8/T8/IO8 对应 T7。小螃蟹和 ZXZ-ERCF_8 均提供名为 `RGB` 的别名，ZXZ-CAN_12 提供 `RGB0..RGB3`。向导保留 RGB 引脚占位，填写时以所选板型和 DIN 接线为准。[Profile 配置格式](https://github.com/null01024/klipper-toolchange-stats/wiki/Profile-Format) · [热端 RGB 状态灯](https://github.com/null01024/klipper-toolchange-stats/wiki/RGB-Status-Lights)
 
 模板中的温度上限、加热功率和 PID 只是起点，不代表适合你的热端。最高温度不得超过热敏、加热器和热端组件的安全范围；第一次打印前要逐个热端完成 PID 校准。
 
@@ -490,7 +489,7 @@ OrcaSlicer 2.4.2 至少完成以下设置：
 
 ### 第一次安装时不知道菜单选什么怎么办？
 
-**解决：** 准备用安装器生成全新热端配置时选模式 `2`；希望保留现有热端配置时选模式 `1`，再按最小配置手工接入。不确定对刀方式时选 `0`；按实际主板选择扩展板；按实际机构选择 CxChanger 或自定义；工具数量填写真实数量；送丝方式按“是否共用一个送丝电机”判断。已有原版 Mainsail 时前端选 `1`，否则选 `0`。
+**解决：** 需要补齐缺失配置选 `2`，自行管理全部配置选 `1`。按实物选择板型、工具数量和送丝方式。暂不使用对刀或 RGB 时，相应问题可选 `0`。已有原版 Mainsail 并希望更新配套前端时选 `1`。
 
 ### 安装完成后 Klipper 仍然报错，是安装失败吗？
 
@@ -557,6 +556,6 @@ OrcaSlicer 2.4.2 至少完成以下设置：
 
 ### 如何恢复安装前的配置？
 
-优先使用第 0 步创建的完整备份。自动配置模式还会在配置目录中保留名称带 `multitool.backup` 的旧目录，安装终端会显示准确路径。恢复前先停止打印并确认备份位置，按[备份、更新与卸载](https://github.com/null01024/klipper-toolchange-stats/wiki/Backup-Update-and-Uninstall)操作，不要直接删除仍被 `printer.cfg` 加载的目录。
+使用第 0 步手工创建的 `config.backup-before-multitool-日期时间`，先确认它对应这台打印机和本次安装前的状态。只因新增 RGB 配置报错时，可先修正引脚；需要回退时，根据安装输出辨认新增文件，再按[备份、更新与卸载](https://github.com/null01024/klipper-toolchange-stats/wiki/Backup-Update-and-Uninstall)恢复。
 
 其他问题可查看[完整 FAQ](https://github.com/null01024/klipper-toolchange-stats/wiki/FAQ)、[启动故障排查](https://github.com/null01024/klipper-toolchange-stats/wiki/Troubleshooting-Startup)和[换头故障排查](https://github.com/null01024/klipper-toolchange-stats/wiki/Troubleshooting-Toolchange)。

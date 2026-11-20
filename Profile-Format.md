@@ -7,9 +7,9 @@ profiles/
 ├── FORMAT.txt
 ├── boards/
 │   ├── 00-generic.conf
-│   ├── 10-lsp-can-xii.conf
 │   ├── 20-zxz-can-12.conf
-│   └── 30-little-crab-hotend-expansion.conf
+│   ├── 30-little-crab-hotend-expansion.conf
+│   └── 40-zxz-ercf-8.conf
 └── toolchange/
     └── 10-cxchanger.conf
 ~~~
@@ -73,11 +73,11 @@ aliases:
 | 编号 | Profile | 最大工具数 | 每工具独立停靠坞风扇 |
 | ---: | --- | ---: | --- |
 | 1 | 通用自定义多热端板 | 8 | 生成 `TODO_DOCK_FAN_Tn_PIN` |
-| 2 | LSP CAN_XII | 12 | 生成 `TODO_DOCK_FAN_Tn_PIN` |
-| 3 | ZXZ-CAN_12 | 12 | 自动使用 `multihotend:FANn` |
-| 4 | 小螃蟹换热端扩展板 | 8 | 生成 `TODO_DOCK_FAN_Tn_PIN` |
+| 2 | ZXZ-CAN_12 | 12 | 自动使用 `multihotend:FANn` |
+| 3 | 小螃蟹换热端扩展板 | 8 | 生成 `TODO_DOCK_FAN_Tn_PIN` |
+| 4 | ZXZ-ERCF_8 | 8 | 自动使用 `multihotend:FANn` |
 
-四种板卡的共享风扇模式都生成 `TODO_DOCK_FAN_PIN`。通用板的热端和传感器 aliases 也是空值，必须按实物填写；LSP CAN_XII、ZXZ-CAN_12 与小螃蟹换热端扩展板的板载 aliases 已固定，但 CAN UUID、热敏类型、挤出机和其他 `TODO_*` 参数仍需确认。
+四种板卡的共享风扇模式都生成 `TODO_DOCK_FAN_PIN`。通用板的热端和传感器别名须按实物填写。三块具名扩展板的板载别名已固定，CAN UUID、热敏类型、挤出机和其他 `TODO_*` 参数仍需确认。
 
 ## ZXZ-CAN_12 引脚
 
@@ -109,7 +109,7 @@ aliases:
 | RGB | `RGB2` | PD10 |
 | RGB | `RGB3` | PD11 |
 
-`BOARD_FAN0`、`BOARD_FAN1` 和 `RGB0..RGB3` 只是可供手工配置引用的 aliases；当前安装器不会为它们自动生成 `heater_fan`、`fan_generic` 或 LED section。引脚按 Profile 原值使用，安装器不会自动添加 `!`、`^` 或 `~` 极性修饰符。
+启用 RGB 时，在 `multitool_rgb_effects.cfg` 中把 `TODO_RGB_PIN` 改成实际使用的输出，例如接在 RGB0 上就填 `multihotend:RGB0`。`BOARD_FAN0` 和 `BOARD_FAN1` 供手工配置风扇时引用。引脚沿用 Profile 原值，安装器不会自动添加 `!`、`^` 或 `~`。[热端 RGB 状态灯](https://github.com/null01024/klipper-toolchange-stats/wiki/RGB-Status-Lights)
 
 ## 小螃蟹换热端扩展板引脚
 
@@ -126,7 +126,11 @@ aliases:
 | T6 | PC5 | PA7 | PC10 |
 | T7 | PC4 | PA6 | PC11 |
 
-板载 WS2812 使用 `RGB=PC12`。`RGB` 仅作为 alias 提供，当前安装器不会自动生成 `neopixel` 或其他 LED section。该板没有声明固定停靠坞风扇 aliases，因此共享和每工具独立风扇模式都需要填写生成的 `TODO_DOCK_FAN*` 引脚。
+板载 WS2812 使用 `RGB=PC12`。灯带接在该输出时，在 RGB 配置中填写 `multihotend:RGB`。该板没有固定停靠坞风扇别名，共享和每工具独立风扇都要填写各自的 `TODO_DOCK_FAN*` 引脚。
+
+## ZXZ-ERCF_8 的 RGB 输出
+
+板上 0～7 路对应 T0～T7，独立停靠坞风扇对应 `FAN0` 到 `FAN7`。灯带数据输出的别名为 `RGB=PD8`，接在此处时填写 `multihotend:RGB`。
 
 ## 换头方案 Profile
 

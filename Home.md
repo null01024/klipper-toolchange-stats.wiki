@@ -57,6 +57,7 @@
 - 统计本次打印和历史累计的换头次数、总耗时以及平均每次耗时。
 - 把换头拆成释放、抓取和等待温度三个阶段，方便判断时间主要花在哪里。
 - 使用 Spoolman 时，可以把料盘颜色、材料和剩余量关联到具体工具。
+- 热端灯柱可常亮显示各自的耗材色，安装 LED Effect 后还可用不同节奏识别加热、换头和断料。[热端 RGB 状态灯](https://github.com/null01024/klipper-toolchange-stats/wiki/RGB-Status-Lights)
 - 使用 OrcaSlicer 时，可以同步工具颜色、材料和温度；详细页面会说明所需的数据连接。
 
 ![Mainsail 中的换头统计和工具偏移](https://raw.githubusercontent.com/wiki/null01024/klipper-toolchange-stats/images/home-stats-offsets.png)

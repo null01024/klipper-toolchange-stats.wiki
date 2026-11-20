@@ -12,14 +12,15 @@
 ├── install_klipper_plugins.sh
 ├── uninstall.sh
 ├── multitool_config.cfg
+├── multitool_rgb_effects.cfg
 ├── calibration.cfg
 ├── profiles/
 │   ├── FORMAT.txt
 │   ├── boards/
 │   │   ├── 00-generic.conf
-│   │   ├── 10-lsp-can-xii.conf
 │   │   ├── 20-zxz-can-12.conf
-│   │   └── 30-little-crab-hotend-expansion.conf
+│   │   ├── 30-little-crab-hotend-expansion.conf
+│   │   └── 40-zxz-ercf-8.conf
 │   └── toolchange/
 │       └── 10-cxchanger.conf
 ├── klipper/
@@ -28,14 +29,13 @@
 │       ├── multitool_clamp.py
 │       ├── multitool_filament.py
 │       ├── multitool_offsets.py
+│       ├── multitool_rgb.py
 │       ├── multitool_stats.py
 │       ├── multitool_touch_z.py
 │       └── lis2dw_hxy.py
-├── moonraker/
-│   └── components/
-│       └── multitool_lane_data.py
-└── mainsail/
-    └── ...
+└── moonraker/
+    └── components/
+        └── multitool_lane_data.py
 ~~~
 
 仓库中的文件是更新来源，不建议直接修改 ~/klipper/klippy/extras 里的软链接目标。`profiles/` 中的文件负责生成 PCB 和换头方案菜单及配置，格式见 [Profile 配置格式](https://github.com/null01024/klipper-toolchange-stats/wiki/Profile-Format)。需要查看源码时直接打开仓库文件；需要更新时使用 [安装](https://github.com/null01024/klipper-toolchange-stats/wiki/Installation) 流程。
@@ -49,6 +49,7 @@
 ├── multitool.py -> ~/klipper-toolchange-stats/klipper/extras/multitool.py
 ├── multitool_clamp.py -> ...
 ├── multitool_filament.py -> ...
+├── multitool_rgb.py -> ...
 ├── multitool_offsets.py -> ...
 ├── multitool_stats.py -> ...
 ├── multitool_touch_z.py -> ...
@@ -84,6 +85,7 @@ configure 模式使用默认配置目录 $CONFIG_PATH=~/printer_data/config，�
 └── multitool/
     ├── multitool_config.cfg
     ├── multihotend.cfg
+    ├── multitool_rgb_effects.cfg    # 首次启用 RGB 时补装
     ├── change_tool.cfg             # 选择文件型换头方案时存在
     ├── calibration.cfg             # 选择微动对刀时存在
     └── calibration-eddy.cfg        # 选择涡流对刀时存在
@@ -126,6 +128,10 @@ configure 模式使用默认配置目录 $CONFIG_PATH=~/printer_data/config，�
 
 选择文件型换头方案时，安装器从对应 Profile 生成该文件。当前 CxChanger 使用 `profiles/toolchange/10-cxchanger.conf`；安装器按工具数量展开 dock 坐标变量，_multitool_cfg 宏集中保存速度、横移和避让距离，_release_tool 与 _pickup_tool 按 TOOL 查找变量并执行动作。坐标和速度必须实测，详见 [CxChanger 工作示例](https://github.com/null01024/klipper-toolchange-stats/wiki/CxChanger-Worked-Example)。
 
+### multitool_rgb_effects.cfg
+
+在同一文件的 `[multitool_rgb]` 段填写接线与亮度，在 `[multitool_rgb effects]` 段调整状态灯效。新模板的引脚为 `TODO_RGB_PIN`。[热端 RGB 状态灯](https://github.com/null01024/klipper-toolchange-stats/wiki/RGB-Status-Lights)
+
 ### 对刀配置
 
 - calibration.cfg 是本仓库随附的 tools_calibrate 配置和宏；脚本同时下载 tools_calibrate.py。
@@ -155,23 +161,17 @@ configure 模式使用默认配置目录 $CONFIG_PATH=~/printer_data/config，�
 [multitool_lane_data]
 ~~~
 
-该组件向 Moonraker 数据库的 lane_data namespace 发布每个工具通道的状态；它不是核心换头所必需的。详见 [OrcaSlicer lane data](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Lane-Data)。
+该组件向 Moonraker 的 `lane_data` 数据库发布工具通道状态，也为 RGB 灯柱查询绑定料盘的颜色。[OrcaSlicer lane data](https://github.com/null01024/klipper-toolchange-stats/wiki/OrcaSlicer-Lane-Data) · [Spoolman](https://github.com/null01024/klipper-toolchange-stats/wiki/Spoolman)
 
-## configure 模式的备份目录
+## 重装时哪些文件会改变
 
-配置模式不会直接在旧 multitool 目录上逐文件覆盖。它会在 $CONFIG_PATH 下创建暂存目录；激活新目录前，如果原目录存在，会移动为类似下面的路径：
-
-~~~text
-~/printer_data/config/multitool.backup.A1B2C3/multitool/
-~~~
-
-后缀是随机值，示例中的 A1B2C3 不是实际目录。脚本成功激活后会在输出中打印具体备份路径。确认新配置稳定前不要删除该备份。
+`configure` 在原 `multitool/` 目录内补装缺失的文件。终端列出新增和跳过的文件，已有空文件和自建配置都会保留。需要回退时，以用户安装前保存的备份为准。[备份、更新与卸载](https://github.com/null01024/klipper-toolchange-stats/wiki/Backup-Update-and-Uninstall)
 
 ## 更新时的关系
 
 更新仓库只改变源码；软链接会继续指向同一个仓库路径，因此下一次 Klipper 重启会加载新源码。更新脚本还会 fast-forward 当前分支，并清理本仓库的孤儿链接。
 
-更新不会把用户配置自动迁移到新模板。尤其是重新运行 configure 时，安装器会先校验当前仓库内的全部 Profile，再按本次选择重新生成 multitool 目录，旧配置进入备份目录；升级后应逐项比较并手动合并需要的改动。
+更新仓库后，已编辑的配置仍使用本机版本。需要新版模板中的选项时，打开仓库模板对照，手动加入目标配置。
 
 ## 结构验证清单
 

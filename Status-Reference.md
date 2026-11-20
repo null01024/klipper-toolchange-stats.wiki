@@ -111,6 +111,16 @@ tc_daily:   [{date, count}, ...]  # 最近 7 天，按日期升序
 
 `calibration` 字段为 `x`、`y`、`z`、`clearance`、`probe_start_z`、`lower_margin`、`travel_speed`、`z_speed`。未配置 `calibration_x/y` 时对应值为 `null`，`probe_start_z` 仍按 `calibration_z + clearance` 计算，`lower_margin` 按 `probe_depth - clearance` 计算。
 
+## `multitool_rgb`
+
+加载 RGB 接线段后可通过 Moonraker 查询此对象。只读查询命令和按现象排查的步骤见[热端 RGB 状态灯](https://github.com/null01024/klipper-toolchange-stats/wiki/RGB-Status-Lights)。
+
+| 字段 | 含义 |
+| --- | --- |
+| `backend` | `static` 为原生常亮输出，`led_effect` 为 LED Effect 动画引擎。 |
+| `states` | 从 T0 开始排列的每工具状态，即使灯柱使用常亮输出也会更新。 |
+| `binding` | Klipper 就绪后，`spool_ids` 从 T0 起列出绑定的料盘 ID，`0` 表示未绑定。`token` 用于组件识别本次绑定，无需手填。 |
+
 ## Moonraker `lane_data`
 
 启用 `[multitool_lane_data]` 后，组件为每个通道写入数据库 namespace `lane_data` 的 `lane<n>` 项。每项包含：

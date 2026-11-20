@@ -58,7 +58,7 @@ cp -a "$CONFIG_PATH/moonraker.conf" "$BACKUP_DIR/"
 cp -a "$CONFIG_PATH/multitool" "$BACKUP_DIR/"
 ```
 
-`YYYYMMDD` 是示例占位符，请替换为实际日期。自动 `configure` 模式还会在配置目录下创建一个带随机后缀的 `multitool.backup.*` 备份目录，但不要把它当成唯一备份。
+将 `YYYYMMDD` 换成实际日期，确认备份可读并记下 `BACKUP_DIR`。配置向导只补缺失文件。若要回退，请使用这里手工创建的备份。
 
 ### 不要在未验证钩子前执行换头
 
@@ -110,7 +110,7 @@ rg -n '^\[gcode_macro (T[0-9]+|UNTOOL|CHANGE_TOOL|QUERY_TOOL_STATUS|SET_TOOL_SPO
 
 - 安装脚本在预检阶段失败：先修复普通用户、权限、服务名或目录路径，不要用 `sudo bash install.sh` 绕过检查。
 - Klipper 重启失败：先查看 `sudo systemctl status klipper --no-pager` 和 `journalctl -u klipper -n 100 --no-pager`，不要反复重启加热设备。
-- 配置模式生成了新目录但 Klipper 无法启动：保留安装器打印的 `multitool.backup.*` 路径，把当前 `multitool` 目录改名后恢复备份，再移除 `printer.cfg` 中的 `[include multitool/*.cfg]`（仅在确认这是本次新增的 include 时操作）。
+- 配置模式结束后 Klipper 无法加载配置：按日志检查新增文件中的占位项。若需回退，先停止 Klipper，保留当前副本，再从自己的安装前备份恢复对应文件并核对 include。[备份、更新与卸载](https://github.com/null01024/klipper-toolchange-stats/wiki/Backup-Update-and-Uninstall)
 - 机器已经发生异常运动：立即急停/断电，记录最后执行的命令和位置，先做机械检查，再恢复配置。不要通过降低保护阈值来“试一次”。
 
 ## 下一步

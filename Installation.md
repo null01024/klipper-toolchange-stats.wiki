@@ -5,7 +5,7 @@
 安装器有两种模式：
 
 - **plugins**：只安装或更新 Klipper 插件软链接、可选 Moonraker 组件和可选 Mainsail 产物，不修改 printer.cfg、moonraker.conf 或 multitool 配置目录。
-- **configure**：在安装插件的同时从仓库 Profile 生成多热端配置和可选换头方案配置，部署可选校准配置，并尝试注入 [include multitool/*.cfg]。该模式会替换现有 multitool 配置目录，因此必须先备份。
+- **configure**：安装插件并补齐 `multitool/` 中缺失的热端、换头、校准及可选 RGB 配置，检查 `printer.cfg` 中的 `[include multitool/*.cfg]`。现有配置和自建文件原样保留。
 
 ## 安装前备份
 
@@ -20,7 +20,7 @@ cp -a "$CONFIG_PATH/moonraker.conf" "$BACKUP_DIR/"
 cp -a "$CONFIG_PATH/multitool" "$BACKUP_DIR/"
 ~~~
 
-YYYYMMDD 是需要替换的示例日期；如果某个目标不存在，跳过对应的 cp。自动 configure 模式还会在配置目录中创建带随机后缀的 multitool.backup.* 备份目录，但它不替代你自己的备份。
+将 `YYYYMMDD` 换成本次备份的日期，记录 `BACKUP_DIR` 的实际位置，缺少的源文件可跳过。后文的恢复步骤使用这份手工备份。
 
 确认脚本前置条件：
 
@@ -101,13 +101,14 @@ KLIPPER_PATH=/替换为真实/klipper MOONRAKER_PATH=/替换为真实/moonraker 
 
 选择 1 后不会生成 multihotend.cfg、change_tool.cfg 或校准配置，也不会注入 printer.cfg include。选择 2 后，脚本会继续询问：
 
-1. PCB Profile（当前 `1` 通用自定义多热端板、`2` LSP CAN_XII、`3` ZXZ-CAN_12、`4` 小螃蟹换热端扩展板；默认 `1`）。
+1. PCB Profile（`1` 通用自定义多热端板、`2` ZXZ-CAN_12、`3` 小螃蟹换热端扩展板、`4` ZXZ-ERCF_8，默认 `1`）。
 2. 无对刀、微动对刀或涡流对刀。
 3. 换头方案（`0` 内置自定义且为默认；当前 `1` 为 CxChanger Profile）。
 4. 热端数量。
 5. 共享挤出机或独立挤出机（CxChanger 会固定为共享挤出机）。
 6. dock_fan 共享或每工具一个（独立工具头模式固定为每工具一个）。
-7. 是否安装或更新本地配套 Mainsail 产物。
+7. 是否启用热端 RGB（默认 `0`，选 `1` 补装缺失的灯柱模板）。[热端 RGB 状态灯](https://github.com/null01024/klipper-toolchange-stats/wiki/RGB-Status-Lights)
+8. 是否从配套 Mainsail 的 GitHub Release 更新已有前端。
 
 安装器的 INSTALL_MODE 只跳过第一项模式选择；其余配置问题仍然会交互询问。例如 INSTALL_MODE=configure 不是完整的无人值守安装：
 
@@ -118,7 +119,7 @@ INSTALL_MODE=configure bash "$HOME/klipper-toolchange-stats/install.sh"
 
 `configure` 会在仓库同步完成后读取 `profiles/boards/*.conf` 和 `profiles/toolchange/*.conf`。所有 Profile 都会在插件链接、下载和用户配置修改前完成校验；即使坏文件没有被选中，安装也会立即停止。`plugins` 模式不读取 Profile。文件顺序、字段和校验规则见 [Profile 配置格式](https://github.com/null01024/klipper-toolchange-stats/wiki/Profile-Format)。
 
-停靠坞风扇选择“每工具一个”时，通用板、LSP CAN_XII 和小螃蟹换热端扩展板仍会生成 `TODO_DOCK_FAN_Tn_PIN`，ZXZ-CAN_12 则自动使用固定的 `multihotend:FANn`。选择共享风扇时，四块板都生成 `TODO_DOCK_FAN_PIN`。
+选择每工具独立停靠坞风扇时，通用板和小螃蟹换热端扩展板需逐个填写 `TODO_DOCK_FAN_Tn_PIN`。ZXZ-CAN_12 和 ZXZ-ERCF_8 分别使用板上固定的 `FAN0..FAN11` 和 `FAN0..FAN7`。四种板型选择共享风扇时都要填写 `TODO_DOCK_FAN_PIN`。
 
 ### plugins 模式会做什么
 
@@ -127,26 +128,16 @@ INSTALL_MODE=configure bash "$HOME/klipper-toolchange-stats/install.sh"
 - 将仓库 klipper/extras/*.py 中的插件链接到 KLIPPER_PATH/klippy/extras/。
 - 将可用的 moonraker/components/*.py 链接到 MOONRAKER_PATH/moonraker/components/；找不到 Moonraker 目录时跳过 lane data 组件。
 - 清理指向本仓库、但源文件已经不存在的孤儿软链接。
-- 按选择更新内置 Mainsail 产物；前提是本机已经存在原版 Mainsail 目录。
+- 按选择从配套 Mainsail 的 GitHub Release 更新已有前端。
 - 重启 Klipper。plugins 模式不修改 moonraker.conf，也不会因为配置修改而重启 Moonraker。
 
-它不会写入工具配置，也不会替你实现换头钩子。适合先部署插件，再手动按 [最小配置](https://github.com/null01024/klipper-toolchange-stats/wiki/Minimal-Configuration) 配置。
+手工配置热端可按[最小配置](https://github.com/null01024/klipper-toolchange-stats/wiki/Minimal-Configuration)接入。若使用灯柱，另行复制 RGB 模板、填写引脚并重新加载 Klipper。更新料盘颜色组件后，手动重启对应的 Moonraker 服务。[热端 RGB 状态灯](https://github.com/null01024/klipper-toolchange-stats/wiki/RGB-Status-Lights)
 
 ### configure 模式会做什么
 
-该模式在插件链接后：
+在 `CONFIG_PATH/multitool/` 下，安装器逐个检查本次选中的文件。默认复制 `multitool_config.cfg`、生成 `multihotend.cfg`，并按选择补上换头、对刀和 RGB 文件。工具数量、校准数量和钩子只写入本次新建的相应文件。重装前已经存在的文件（包括空文件）都会跳过，自建文件继续保留。安装输出列出“新增文件”和“已有文件，跳过”。
 
-- 生成一套新的 multitool 配置暂存目录。
-- 复制 multitool_config.cfg，生成 multihotend.cfg。
-- 按选择复制 calibration.cfg 或下载 calibration-eddy.cfg。
-- 选择文件型换头方案时，从对应 Profile 生成 change_tool.cfg，并把两个公共钩子改写为携带 TOOL 参数的转发。
-- 把工具数量写入 [multitool]，同步对刀配置中的工具数；换头 Profile 的每工具模板按该数量直接展开。
-- 激活新目录；原有 multitool 目录先移动到 CONFIG_PATH/multitool.backup.随机后缀/multitool。
-- 如果 printer.cfg 没有精确的 [include multitool/*.cfg] 行，就在文件顶部插入它。
-- 如果安装了 lane data 组件且找得到 moonraker.conf，追加 [multitool_lane_data]。
-- 重启服务。
-
-这不是逐文件合并。旧 multitool 目录中的用户修改会留在备份目录，新目录使用模板和生成内容；在确认新配置之前不要删除备份。
+安装器检查 `printer.cfg` 中的 `[include multitool/*.cfg]`。成功链接 Moonraker 组件且找到其配置时，也会补上缺失的 `[multitool_lane_data]` 段。脚本重启 Klipper；修改了 Moonraker 配置，或本次启用 RGB 且组件已链接时，还会在检测到服务后尝试重启 Moonraker。
 
 ## 安装器完成后的必做工作
 
@@ -157,7 +148,7 @@ INSTALL_MODE=configure bash "$HOME/klipper-toolchange-stats/install.sh"
 3. 自定义方案实现真实钩子；CxChanger 方案修改 change_tool.cfg 的停靠坞坐标和速度。
 4. 检查 printer.cfg 顶部只出现一次 [include multitool/*.cfg]。
 5. 检查是否仍有旧的 T0、T1、UNTOOL、CHANGE_TOOL 等宏定义。
-6. 再次备份，执行 RESTART，查看 Klipper 日志，确认没有配置解析错误。
+6. 若新增了 `multitool_rgb_effects.cfg`，填好实际 RGB 引脚或灯带名称。保存配置，在空闲时执行 `RESTART`，从日志确认 Klipper 已成功加载。
 
 生成的占位值不能启动。若安装器已经重启了 Klipper，先在前端或日志中确认服务状态，不要直接执行 T0。
 
@@ -212,15 +203,9 @@ sudo systemctl status klipper --no-pager
 journalctl -u klipper -n 100 --no-pager
 ~~~
 
-优先修复第一个配置错误。若本次 configure 新建了目录，使用安装器输出的具体备份路径恢复：
+优先修复日志中的第一条配置错误。若错误指向 `TODO_RGB_PIN`，在新增的 `multitool_rgb_effects.cfg` 中填写实际接线后重新加载。只想撤回本次新装的灯柱时，可将该文件移出所有生效的 include，保留其他工具配置。
 
-~~~bash
-CONFIG_PATH="$HOME/printer_data/config"
-mv "$CONFIG_PATH/multitool" "$CONFIG_PATH/multitool.failed-YYYYMMDD"
-mv "$CONFIG_PATH/multitool.backup.RANDOM/multitool" "$CONFIG_PATH/multitool"
-~~~
-
-multitool.backup.RANDOM 和日期都是占位符，必须替换为实际目录名；执行前先用 find "$CONFIG_PATH" -maxdepth 1 -type d -name 'multitool*' -print 确认目标。若 include 是本次新增且新目录仍无法启动，暂时从 printer.cfg 移除这一行，恢复基础 Klipper 后再继续。
+需要恢复整套配置时，先停止 Klipper，核对本页安装前备份的 `BACKUP_DIR`、备份内容和时间。保留当前配置的副本，再从该备份恢复当时已有的文件或目录。本次新增的文件另存到 include 范围外。若安装前没有 `multitool/`，可按备份复原本次改动的 `printer.cfg` 和 `moonraker.conf`。具体步骤见[备份、更新与卸载](https://github.com/null01024/klipper-toolchange-stats/wiki/Backup-Update-and-Uninstall)。
 
 ### 更新被中止
 

@@ -91,6 +91,10 @@ pin_3: ^multihotend:IO3
 
 组解析时，非数字、越界编号、重复出现在多个组都会成为配置错误。未配置组时，传感器仍更新 `loaded`，普通换头的无料检查仍有效，但打印中断料只提示，不自动暂停/续打。
 
+## `[multitool_rgb]` 和 `[multitool_rgb effects]`
+
+启用 RGB 后，两段配置都在 `multitool/multitool_rgb_effects.cfg` 中。接线段使用 `pins` 驱动数据引脚，或用 `leds` 引用已有灯带。亮度上限默认 `0.30`，冷却阈值默认 50 °C。灯效段可以分别配置六种状态的图层。全部参数、接线示例和默认灯效见[热端 RGB 状态灯](https://github.com/null01024/klipper-toolchange-stats/wiki/RGB-Status-Lights)。
+
 ## `[multitool_offsets]`
 
 可选的 XYZ 偏移应用模块：

@@ -28,6 +28,7 @@
 
 - [夹紧检测](https://github.com/null01024/klipper-toolchange-stats/wiki/Clamp-Detection)
 - [耗材检测](https://github.com/null01024/klipper-toolchange-stats/wiki/Filament-Detection)
+- [热端 RGB 状态灯](https://github.com/null01024/klipper-toolchange-stats/wiki/RGB-Status-Lights)
 - [打印前耗材检查](https://github.com/null01024/klipper-toolchange-stats/wiki/Print-Start-Filament-Check)
 - [断料续打](https://github.com/null01024/klipper-toolchange-stats/wiki/Runout-Continuation)
 

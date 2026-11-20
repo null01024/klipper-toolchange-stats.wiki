@@ -89,6 +89,10 @@ SET_TOOL_SPOOL_ID TOOL=1 SPOOL_ID=<T1对应的料盘ID>
 
 不要为了修改映射而直接编辑 `myvariables.cfg`。Klipper 运行时可能重新写入该文件；确实需要修复文件时按[恢复与状态修复](https://github.com/null01024/klipper-toolchange-stats/wiki/Recovery-and-State-Repair)操作。
 
+## 在热端灯柱上显示料盘颜色
+
+开启 `[multitool_rgb]` 后，Moonraker 的 `[multitool_lane_data]` 组件按每个工具的料盘 ID 向 Spoolman 取色。更新组件后重启 Moonraker。可读取 `multitool_rgb.binding.spool_ids` 核对各路绑定，修改料盘颜色后通常约一分钟刷新。接线和只读查询步骤见[热端 RGB 状态灯](https://github.com/null01024/klipper-toolchange-stats/wiki/RGB-Status-Lights)。
+
 ## 换头时发生什么
 
 启用 sync_active_spool 后，切换到 Tn 或卸下当前工具时，插件会通过 Klipper webhook 调用 Moonraker 的 spoolman_set_active_spool：

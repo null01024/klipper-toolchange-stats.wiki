@@ -1,6 +1,6 @@
 # 备份、更新与卸载
 
-本页只描述仓库脚本当前实际行为。安装/更新前请先备份配置；尤其是 configure 模式会用新生成的 multitool 配置目录替换旧目录，卸载脚本会删除整个 config/multitool。
+安装前请记录备份位置。`configure` 重装只补缺失配置；卸载脚本会删除整个 `config/multitool/`，其中也可能有自建文件。
 
 相关页面：
 
@@ -64,7 +64,7 @@ INSTALL_MODE=plugins bash ~/klipper-toolchange-stats/install.sh
 - 克隆或更新插件仓库；
 - 把仓库中的 Klipper extras 创建为软链接；
 - 如果找到 Moonraker components 目录，创建 lane_data 组件软链接；
-- 交互式询问是否用仓库内置构建产物更新已有的 ~/mainsail；
+- 按选择从配套 Mainsail 的 GitHub Release 更新已有的 `~/mainsail`；
 - 清理指向本仓库、但源文件已经删除的孤儿软链接。
 
 该模式不会读取 PCB 或换头 Profile，也不会修改 config/multitool、printer.cfg 或 moonraker.conf，或自动安装对刀 Python 插件。前端选择默认为不处理；要更新 Mainsail，应交互运行脚本并在前端选项中选择 Mainsail，详见 [Mainsail 前端](https://github.com/null01024/klipper-toolchange-stats/wiki/Mainsail-Frontend)。
@@ -75,21 +75,16 @@ INSTALL_MODE=plugins bash ~/klipper-toolchange-stats/install.sh
 INSTALL_MODE=configure bash ~/klipper-toolchange-stats/install.sh
 ~~~
 
-该模式除插件链接外，还会交互询问扩展板、工具数量、硬件模式、换头方案和对刀方案。仓库同步后，安装器会先校验 `profiles/boards/*.conf` 和 `profiles/toolchange/*.conf` 中的全部文件；坏的未选中 Profile 也会在插件链接、下载和用户配置修改前中止安装。
+向导会询问扩展板、对刀、换头、工具数量、适用的硬件及风扇模式，随后询问 RGB 和配套前端。仓库同步后先校验板型与换头 Profile。
 
-校验通过后执行以下操作：
+完成向导后，脚本会：
 
-1. 生成新的暂存配置目录；
-2. 把现有 config/multitool 移到 config/multitool.backup.XXXXXX；
-3. 写入 multitool_config.cfg、生成 multihotend.cfg；
-4. 按选择复制 calibration.cfg 或 calibration-eddy.cfg；
-5. 选择文件型换头方案时，从 Profile 生成 change_tool.cfg，并按工具数量展开重复块；
-6. 在 printer.cfg 顶部添加准确的 [include multitool/*.cfg]（如果尚不存在）；
-7. 如果成功链接 lane_data 组件，在 moonraker.conf 末尾追加 [multitool_lane_data]（如果尚不存在）；
-8. 重启 Klipper；moonraker.conf 被修改时再尝试重启 Moonraker；
-9. 交互询问是否更新仓库内置 Mainsail。
+1. 链接插件；如果 Moonraker 组件已链接且找到配置文件，补上缺失的 `[multitool_lane_data]` 段。
+2. 在现有 `config/multitool/` 中按文件补齐本次选择的配置。选择 RGB 才会补装缺失的 `multitool_rgb_effects.cfg`。已有空文件、自定义灯效和其他用户文件都保留。
+3. 对新文件写入本次选择的工具数量、对刀参数和换头钩子，检查 `printer.cfg` 中的 `[include multitool/*.cfg]`，再重启 Klipper。
+4. 修改了 Moonraker 配置，或启用 RGB 且组件已链接时，检测到服务后尝试重启 Moonraker。按前端选择完成可选更新，并列出新增及跳过的配置文件。
 
-configure 模式不是配置合并器。旧 multitool 目录会整体备份，新目录只从模板和生成器建立；必须在重启前把所有 TODO 引脚、挤出机参数、钩子宏、工具坞坐标和校准参数补齐。脚本会报告旧目录的备份路径，但不会替你把旧文件的修改合并到新模板。
+重选工具数量或换头方案时，已有文件中的参数需自行调整。选过 RGB 的机器再次选“跳过”会继续使用原来的灯柱配置。[热端 RGB 状态灯](https://github.com/null01024/klipper-toolchange-stats/wiki/RGB-Status-Lights)
 
 INSTALL_MODE 只跳过“选择安装模式”这一步；configure 的硬件和方案问题仍可能需要交互输入。不要把它直接当成无人值守升级命令。Profile 文件接口见 [Profile 配置格式](https://github.com/null01024/klipper-toolchange-stats/wiki/Profile-Format)。
 
@@ -113,7 +108,7 @@ sudo systemctl status klipper --no-pager
 sudo systemctl status moonraker --no-pager
 ~~~
 
-然后在 Mainsail 控制台执行 QUERY_TOOL_STATUS。若使用 configure 模式，检查 config/multitool.backup.XXXXXX 是否仍可用，再检查新目录内的 TODO 项和 printer.cfg include。
+检查安装输出中的新增文件，填好其中的 `TODO_`，核对 `printer.cfg` 的 include，再重新加载 Klipper。在 Mainsail 控制台执行 `QUERY_TOOL_STATUS` 检查工具状态。
 
 ## 卸载前必须确认
 
@@ -166,7 +161,7 @@ uninstall.sh 不会：
 - 删除 [spoolman]；
 - 删除 myvariables.cfg；
 - 清理 printer.cfg 中除固定 include 行之外的内容；
-- 删除 configure 模式留下的 config/multitool.backup.XXXXXX。
+- 删除你保存在配置目录外的手工备份。
 
 因此，“后端卸载完成”不等于所有仓库文件、前端文件和历史状态都被删除。不要把卸载脚本当作系统级清理命令。
 
@@ -194,7 +189,7 @@ SKIP_SERVICE_RESTART=1 bash ~/klipper-toolchange-stats/uninstall.sh
 
 ### configure 后 Klipper 无法启动
 
-检查新 config/multitool 内的 TODO 引脚、tool_count、挤出机 section、钩子宏和 include。若新目录配置不完整，用脚本输出的 config/multitool.backup.XXXXXX 恢复旧配置，然后重启并按 [恢复与状态修复](https://github.com/null01024/klipper-toolchange-stats/wiki/Recovery-and-State-Repair) 处理状态。
+按日志定位第一个错误，对照安装输出区分新增和已有文件。需要回退时，使用“安装前备份”步骤创建并确认过的 `$backup_dir`。先停止 Klipper，把本次新增且需要撤回的文件移出加载范围，再从手工备份恢复相应配置。保留当前文件副本，并检查 include 后再启动 Klipper。[恢复与状态修复](https://github.com/null01024/klipper-toolchange-stats/wiki/Recovery-and-State-Repair)
 
 ### 卸载后 Moonraker 仍报告组件
 

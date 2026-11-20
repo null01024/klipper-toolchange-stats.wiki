@@ -92,9 +92,9 @@ sensor_pin: TODO_T1_SENSOR
 插件主模块允许 1 到 16 个工具；安装器中的 PCB Profile 有额外上限：
 
 - 通用自定义多热端板：最多 8 个工具。
-- LSP CAN_XII：最多 12 个工具。
 - ZXZ-CAN_12：最多 12 个工具。
 - 小螃蟹换热端扩展板：最多 8 个工具。
+- ZXZ-ERCF_8：最多 8 个工具。
 
 扩展板上限来自 PCB Profile，不改变插件本身的 T0 起始规则。超过扩展板实际输出数量会导致引脚或 section 缺失，不要只增大 tool_count。当前 Profile 及固定引脚映射见 [Profile 配置格式](https://github.com/null01024/klipper-toolchange-stats/wiki/Profile-Format)。
 
